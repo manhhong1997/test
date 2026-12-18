@@ -1,0 +1,2971 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Câu 46: Đèn chùm 4 dây xích (KaTeX) — HỌC TOÁN CÙNG HỒNG SƯ PHỤ</title>
+  <!-- KaTeX v0.16.11 từ jsDelivr CDN (tự động fallback sang ./katex/ hoặc Cambria Math nếu offline) -->
+  <link id="katexCdnCss" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script id="katexCdnJs" src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <style>
+    /* =====================================================================
+       1. HỆ MÀU PASTEL KEM & BIẾN GIAO DIỆN (GIỮ NGUYÊN FORM CHUẨN)
+       ===================================================================== */
+    :root {
+      --outer-bg: #EFE8D8;
+      --stage-bg: #F6F0E3;
+      --stage-top: #FAF6EC;
+      --stage-bottom: #EFE7D6;
+
+      --card-bg: #FFFFFF;
+      --card-border: #EAE1D3;
+      --card-shadow: 0 10px 26px rgba(92, 68, 48, 0.08);
+      --pill-shadow: 0 3px 10px rgba(60, 45, 25, 0.08);
+
+      --panel-bg: #FCF9F2;
+      --panel-border: #EAE1D3;
+      --panel-divider: #EDE6D9;
+
+      --ink: #241E1A;
+      --ink-soft: #6E6359;
+      --ink-muted: #8C7F73;
+
+      --brand-green: #245B2A;
+      --pink-main: #C2356B;
+      --pink-bright: #C74375;
+      --pink-dark: #9B2855;
+      --pink-soft: #FCE4EE;
+      --amber-active: #B4690E;
+      --amber-bg: #FFF4DF;
+
+      --safe-bg: #DDF6E7;
+      --safe-ink: #16804A;
+      --warn-bg: #FDE3E6;
+      --warn-ink: #B4233C;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background:
+        radial-gradient(circle at 16% 12%, rgba(255, 255, 255, 0.72), transparent 46%),
+        radial-gradient(circle at 86% 86%, rgba(232, 214, 188, 0.50), transparent 50%),
+        var(--outer-bg);
+      color: var(--ink);
+      overflow-x: hidden;
+    }
+
+    .workspace {
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 22px;
+      min-height: 100vh;
+      padding: 16px;
+    }
+
+    body.controls-hidden .control-panel {
+      display: none !important;
+    }
+
+    /* Khi ẩn điều khiển (H) hoặc mở trong OBS: bung khít chuẩn 9:16 / 16:9 siêu nét */
+    body.controls-hidden {
+      overflow: hidden;
+    }
+    body.controls-hidden .workspace {
+      padding: 0;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+    }
+    body.controls-hidden .stage {
+      width: 414px;
+      height: 736px;
+      min-height: 736px;
+      border-radius: 0;
+      border: none;
+      box-shadow: none;
+    }
+    body.controls-hidden .stage.wide-mode {
+      width: 1024px;
+      height: 576px;
+      min-height: 576px;
+    }
+
+    /* Nút nổi tự mờ dần sau 1.5s khi chuột đứng yên để quay màn hình sạch */
+    .restore-hud-btn {
+      position: fixed;
+      bottom: 14px;
+      right: 14px;
+      z-index: 95;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid #DFD3C1;
+      background: rgba(252, 249, 242, 0.94);
+      color: #4B3E33;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      box-shadow: 0 4px 12px rgba(60, 45, 25, 0.14);
+      opacity: 0.92;
+      transition: opacity 0.4s ease;
+    }
+    body.controls-hidden .restore-hud-btn {
+      display: inline-flex;
+    }
+    body.controls-hidden .restore-hud-btn.faded {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* =====================================================================
+       2. KHUNG VIDEO 9:16 (.stage) & CHẾ ĐỘ KHUNG RỘNG (.wide-mode)
+       ===================================================================== */
+    .stage {
+      position: relative;
+      width: min(414px, 100%);
+      min-height: 736px;
+      height: min(762px, calc(100vh - 32px));
+      background: linear-gradient(180deg, var(--stage-top) 0%, var(--stage-bottom) 100%);
+      border-radius: 26px;
+      border: 1.5px solid rgba(190, 165, 138, 0.30);
+      box-shadow:
+        0 24px 56px rgba(84, 62, 42, 0.14),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.85);
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow: hidden;
+      flex-shrink: 0;
+      transition: width 0.28s ease, height 0.28s ease;
+    }
+
+    .stage::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 18% 16%, rgba(255, 224, 236, 0.26), transparent 44%),
+        radial-gradient(circle at 84% 82%, rgba(244, 224, 186, 0.25), transparent 46%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .stage.wide-mode {
+      width: min(1020px, 96vw);
+      min-height: 640px;
+      height: min(675px, calc(100vh - 32px));
+    }
+
+    /* Thanh tiêu đề: Logo bò sữa + 1 pill thương hiệu duy nhất */
+    .stage-header {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.62);
+      border: 1.5px solid #E6DDCF;
+      flex-shrink: 0;
+    }
+
+    .cow-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: #FFFFFF;
+      box-shadow: var(--pill-shadow);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-pill {
+      flex: 1;
+      min-width: 0;
+      background: #FFFFFF;
+      border-radius: 999px;
+      box-shadow: var(--pill-shadow);
+      text-align: center;
+      padding: 9px 10px;
+      color: var(--brand-green);
+      font-weight: 800;
+      white-space: nowrap;
+      font-size: clamp(12px, 3.5vw, 15.5px);
+      letter-spacing: 0.2px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .stage-content {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .stage.wide-mode .stage-content {
+      flex-direction: row;
+      align-items: stretch;
+    }
+
+    .info-column {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .stage.wide-mode .info-column {
+      width: 430px;
+      flex: 0 0 430px;
+      overflow-y: auto;
+    }
+
+    /* Thẻ ĐỀ BÀI (khoá theo thông số gốc của đề) */
+    .problem-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 9px 12px;
+      box-shadow: var(--card-shadow);
+      font-size: 11.4px;
+      line-height: 1.52;
+      color: var(--ink);
+    }
+
+    .problem-card .katex {
+      font-size: 1.03em;
+    }
+
+    .prob-tag {
+      display: inline-block;
+      background: #FCE4EE;
+      color: #A62F5E;
+      font-weight: 800;
+      font-size: 9.8px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      margin-right: 4px;
+      letter-spacing: 0.03em;
+    }
+
+    .question-pill-wrap {
+      display: flex;
+      justify-content: center;
+      margin-top: 6px;
+    }
+
+    .question-pill {
+      display: inline-block;
+      background: linear-gradient(90deg, #B8256A, #8E2058);
+      color: #FFFFFF;
+      font-size: 11.4px;
+      font-weight: 800;
+      padding: 4px 14px;
+      border-radius: 999px;
+      box-shadow: 0 4px 12px rgba(142, 32, 88, 0.25);
+    }
+
+    /* Thẻ LỜI GIẢI 4 bước (lúc đầu ẩn, bấm B1 mới hiện và chạy chữ) */
+    .solution-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 10px 13px;
+      box-shadow: var(--card-shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .step-header {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 3px;
+    }
+
+    .step-badge {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #DC6A96, #B83768);
+      color: #FFFFFF;
+      font-size: 11.5px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 3px 8px rgba(184, 55, 104, 0.28);
+    }
+
+    .step-title {
+      font-size: 11.8px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.025em;
+      color: #B43868;
+    }
+
+    .sol-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 11.9px;
+      line-height: 1.92;
+      color: var(--ink);
+    }
+
+    .sol-line {
+      padding: 1px 6px;
+      border-radius: 9px;
+      min-height: 1.48em;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .sol-line::-webkit-scrollbar { display: none; }
+
+    .sol-line .katex {
+      font-size: 1.05em;
+    }
+
+    .sol-line.soft {
+      font-size: 11.3px;
+      color: #3E352F;
+    }
+
+    .sol-line.hl {
+      background: var(--pink-soft);
+      color: #3A1225;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-left: 3.5px solid var(--pink-bright);
+      margin-top: 2px;
+    }
+
+    /* Token hiệu ứng gõ chữ không phá layout */
+    .tw-ch,
+    .tw-math {
+      opacity: 1;
+      transition: opacity 0.14s ease-out;
+    }
+    .tw-ch.tw-hidden,
+    .tw-math.tw-hidden {
+      opacity: 0;
+    }
+    .tw-math {
+      display: inline-block;
+    }
+
+    .tw-cursor {
+      position: absolute;
+      width: 2px;
+      height: 1.15em;
+      background: var(--pink-main);
+      border-radius: 2px;
+      pointer-events: none;
+      z-index: 10;
+      animation: blinkCur 0.72s infinite;
+      display: none;
+    }
+    .tw-cursor.active {
+      display: block;
+    }
+    @keyframes blinkCur {
+      0%, 48% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    /* Fallback toán học offline */
+    .math-fb {
+      font-family: "Cambria Math", "Latin Modern Math", "STIX Two Math", "Times New Roman", Georgia, serif;
+      font-size: 1.06em;
+      line-height: 1.9;
+    }
+    .math-fb .vec-fb {
+      display: inline-block;
+      position: relative;
+      padding: 0.34em 0.06em 0;
+      line-height: 1.05;
+    }
+    .math-fb .vec-fb::before {
+      content: "";
+      position: absolute;
+      left: 0.08em;
+      right: 4px;
+      top: 0.13em;
+      height: 1.2px;
+      background: currentColor;
+    }
+    .math-fb .vec-fb::after {
+      content: "";
+      position: absolute;
+      right: -0.02em;
+      top: calc(0.13em - 2px);
+      border-top: 2.5px solid transparent;
+      border-bottom: 2.5px solid transparent;
+      border-left: 4.5px solid currentColor;
+    }
+
+    /* Đồ thị tương tác T(γ) vẽ trên Canvas 2D trong Bước 4 */
+    .mini-graph-box {
+      margin-top: 4px;
+      background: #FFFAF3;
+      border: 1px solid #EFE4D6;
+      border-radius: 12px;
+      padding: 5px 7px 4px;
+    }
+    canvas#angleGraphCanvas {
+      width: 100%;
+      height: 82px;
+      display: block;
+      cursor: ew-resize;
+      touch-action: none;
+    }
+    .graph-hint {
+      text-align: center;
+      font-size: 9.4px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-top: 1px;
+    }
+
+    /* Vùng Canvas 3D — cắt viền overflow: hidden chống tràn */
+    .canvas-viewport {
+      position: relative;
+      flex: 1.15;
+      min-height: 250px;
+      border-radius: 20px;
+      overflow: hidden;
+      background: linear-gradient(180deg, #FBF8F1 0%, #EFE8D9 100%);
+      border: 1px solid #E5DBCA;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+      touch-action: none;
+      cursor: grab;
+    }
+    .canvas-viewport:active { cursor: grabbing; }
+
+    .stage.wide-mode .canvas-viewport {
+      flex: 1;
+      min-height: 0;
+      order: -1;
+    }
+
+    canvas#sceneCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .canvas-hud-top {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      right: 8px;
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      pointer-events: none;
+    }
+
+    .canvas-top-pill {
+      font-size: 10.6px;
+      font-weight: 800;
+      color: #241E1A;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid #E3D9C8;
+      padding: 4px 10px;
+      border-radius: 999px;
+      box-shadow: 0 3px 10px rgba(84, 62, 42, 0.08);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* Banner vàng nhỏ báo đang thử góc ASC khác đề bài */
+    .explore-pill {
+      display: none;
+      align-items: center;
+      flex-wrap: nowrap;
+      gap: 5px;
+      max-width: calc(100% - 16px);
+      font-size: 10.3px;
+      font-weight: 800;
+      color: #8A4F04;
+      background: var(--amber-bg);
+      border: 1px solid #EBC783;
+      padding: 3px 7px;
+      border-radius: 999px;
+      box-shadow: 0 3px 8px rgba(140, 82, 5, 0.12);
+      pointer-events: auto;
+      white-space: nowrap;
+    }
+    .explore-pill.show {
+      display: inline-flex;
+    }
+    .explore-pill button {
+      border: none;
+      background: #B4690E;
+      color: #FFFFFF;
+      font-size: 9.4px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .cam-hint {
+      position: absolute;
+      left: 8px;
+      bottom: 6px;
+      z-index: 4;
+      font-size: 9.5px;
+      font-weight: 700;
+      color: rgba(96, 80, 66, 0.78);
+      background: rgba(255, 255, 255, 0.78);
+      padding: 2px 8px;
+      border-radius: 999px;
+      pointer-events: none;
+    }
+
+    /* =====================================================================
+       3. THANH CÔNG CỤ BÊN PHẢI (+ CỤM TỐC ĐỘ CHẠY CỦA CHỮ)
+       ===================================================================== */
+    .control-panel {
+      width: min(370px, 100%);
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 22px;
+      padding: 15px 16px;
+      box-shadow: 0 14px 36px rgba(84, 62, 42, 0.10);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      flex-shrink: 0;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .panel-title {
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+    .panel-sub {
+      font-size: 10.2px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .edit-btn {
+      appearance: none;
+      border: 1px solid #E3D9CB;
+      background: #FFFFFF;
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 6px 11px;
+      font-size: 11.8px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(84, 62, 42, 0.04);
+    }
+    .edit-btn:hover {
+      border-color: var(--pink-main);
+      background: #FFF3F7;
+    }
+
+    .status-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #FFFFFF;
+      border: 1px solid #EAE1D3;
+      border-radius: 999px;
+      padding: 6px 11px;
+      box-shadow: 0 2px 8px rgba(84, 62, 42, 0.04);
+      font-size: 11.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .status-badge {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .status-badge.safe { background: var(--safe-bg); color: var(--safe-ink); }
+    .status-badge.warn { background: var(--warn-bg); color: var(--warn-ink); }
+
+    .panel-divider {
+      height: 1px;
+      background: var(--panel-divider);
+      width: 100%;
+    }
+
+    .panel-section {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 10.4px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-soft);
+    }
+    .sec-head .sec-val {
+      font-size: 10.8px;
+      font-weight: 800;
+      color: var(--ink);
+      text-transform: none;
+      font-variant-numeric: tabular-nums;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .mini-snap-btn {
+      display: none;
+      border: 1px solid #E6BC72;
+      background: var(--amber-bg);
+      color: #8A4F04;
+      font-size: 9.6px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .mini-snap-btn.show {
+      display: inline-block;
+    }
+
+    .slider-wrap {
+      position: relative;
+      padding: 3px 0 21px;
+    }
+
+    input[type="range"].styled-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 7.5px;
+      border-radius: 999px;
+      background: linear-gradient(to right, var(--pink-main) 0%, var(--pink-main) var(--pct, 50%), #E9E2D7 var(--pct, 50%), #E9E2D7 100%);
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"].styled-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--pink-main);
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 2px 7px rgba(194, 53, 107, 0.40);
+      cursor: pointer;
+    }
+    input[type="range"].styled-range::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--pink-main);
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 2px 7px rgba(194, 53, 107, 0.40);
+      cursor: pointer;
+    }
+
+    input[type="range"].amber-range {
+      background: linear-gradient(to right, var(--amber-active) 0%, var(--amber-active) var(--pct, 50%), #E9E2D7 var(--pct, 50%), #E9E2D7 100%);
+    }
+    input[type="range"].amber-range::-webkit-slider-thumb {
+      background: var(--amber-active);
+      width: 15px;
+      height: 15px;
+    }
+    input[type="range"].amber-range::-moz-range-thumb {
+      background: var(--amber-active);
+      width: 15px;
+      height: 15px;
+    }
+
+    .tick-btn {
+      position: absolute;
+      top: 14px;
+      transform: translateX(-50%);
+      border: none;
+      background: transparent;
+      font-size: 9.8px;
+      font-weight: 800;
+      color: var(--pink-dark);
+      cursor: pointer;
+      white-space: nowrap;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .tick-btn::before {
+      content: "";
+      width: 2.2px;
+      height: 7px;
+      border-radius: 2px;
+      background: var(--pink-main);
+    }
+    .tick-btn.origin-tick {
+      color: var(--brand-green);
+    }
+    .tick-btn.origin-tick::before {
+      background: var(--brand-green);
+    }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+
+    button.p-btn {
+      appearance: none;
+      border: 1px solid #E5DACB;
+      background: #FFFFFF;
+      color: var(--ink);
+      border-radius: 11px;
+      padding: 7px 6px;
+      font-size: 11.6px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      box-shadow: 0 2px 5px rgba(84, 62, 42, 0.04);
+      transition: all 0.14s ease;
+    }
+    button.p-btn:hover {
+      border-color: #D7B4C2;
+      background: #FFF9FB;
+    }
+    button.p-btn.pink-solid {
+      background: var(--pink-main);
+      border-color: var(--pink-main);
+      color: #FFFFFF;
+      box-shadow: 0 4px 10px rgba(194, 53, 107, 0.28);
+    }
+    button.p-btn.amber-solid {
+      background: var(--amber-active);
+      border-color: var(--amber-active);
+      color: #FFFFFF;
+      box-shadow: 0 3px 9px rgba(180, 105, 14, 0.24);
+    }
+
+    /* Hộp tinh chỉnh tốc độ chữ */
+    .text-speed-box {
+      background: #FFFFFF;
+      border: 1px solid #EAE1D3;
+      border-radius: 14px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow: 0 2px 6px rgba(84, 62, 42, 0.03);
+    }
+    .ts-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10.2px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.035em;
+      color: var(--ink-soft);
+    }
+    .ts-badge {
+      background: #FCE4EE;
+      color: var(--pink-dark);
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      text-transform: none;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .fine-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .mini-round-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 1px solid #DFD4C4;
+      background: #FAF6F0;
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      line-height: 1;
+    }
+    .mini-round-btn:hover {
+      background: #FCE4EE;
+      border-color: var(--pink-main);
+    }
+    .fine-pill-val {
+      background: #FAF4E8;
+      color: #8C5105;
+      font-size: 10.8px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 999px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    label.chk-pill {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: #FFFFFF;
+      border: 1px solid #EAE1D3;
+      border-radius: 11px;
+      padding: 6px 8px;
+      font-size: 11.1px;
+      font-weight: 700;
+      color: var(--ink);
+      cursor: pointer;
+      user-select: none;
+    }
+    label.chk-pill.span-2 {
+      grid-column: span 2;
+    }
+    label.chk-pill input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .chk-box {
+      width: 15px;
+      height: 15px;
+      border-radius: 4px;
+      border: 1.8px solid #D6CBB9;
+      background: #FFFFFF;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .chk-box svg { width: 10px; height: 10px; opacity: 0; }
+    label.chk-pill input:checked + .chk-box {
+      background: var(--pink-main);
+      border-color: var(--pink-main);
+    }
+    label.chk-pill input:checked + .chk-box svg { opacity: 1; }
+
+    /* Modal Sửa đề */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: rgba(34, 26, 20, 0.56);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      width: min(440px, 95vw);
+      background: #FCF9F2;
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 24px 60px rgba(34, 22, 16, 0.34);
+    }
+    .modal-card h3 {
+      font-size: 15.5px;
+      color: var(--pink-dark);
+      margin-bottom: 4px;
+    }
+    .modal-card p.note {
+      font-size: 11.4px;
+      color: var(--ink-soft);
+      margin-bottom: 11px;
+    }
+    .preset-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 11px;
+    }
+    .preset-chip {
+      border: 1px solid #DFD3C3;
+      background: #FFFFFF;
+      color: var(--ink);
+      font-size: 10.4px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .color-swatches {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 11px;
+    }
+    .color-swatch {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1.5px solid #DED3C3;
+      background: #FFFFFF;
+      font-size: 10.6px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .color-swatch.active {
+      border-color: var(--pink-main);
+      background: #FFF0F6;
+    }
+    .swatch-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 1px solid rgba(0, 0, 0, 0.2);
+    }
+    .field-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .field label {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--ink-soft);
+      margin-bottom: 3px;
+    }
+    .field input {
+      width: 100%;
+      padding: 6px 8px;
+      border-radius: 9px;
+      border: 1px solid #D9CDBD;
+      font-size: 12.2px;
+      font-weight: 700;
+      color: var(--ink);
+      background: #FFFFFF;
+    }
+    .live-preview-box {
+      background: #FCE4EE;
+      border-radius: 11px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #6B1739;
+      text-align: center;
+      margin-bottom: 11px;
+    }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    @media (max-width: 860px) {
+      .workspace {
+        flex-direction: column;
+        align-items: center;
+        padding: 10px;
+      }
+      .stage {
+        min-height: 690px;
+        height: min(750px, 180vw);
+      }
+      .control-panel {
+        width: min(414px, 100%);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <button id="restoreHudBtn" class="restore-hud-btn" type="button">Hiện điều khiển (H)</button>
+
+  <div class="workspace">
+    <!-- ===================================================================
+         KHUNG VIDEO 9:16
+         =================================================================== -->
+    <main id="stage" class="stage" aria-label="Mô phỏng 3D Đèn chùm 4 dây xích">
+      <header class="stage-header">
+        <div class="cow-badge">
+          <svg viewBox="0 0 64 64" width="34" height="34" aria-label="Logo bò sữa" xmlns="http://www.w3.org/2000/svg"><ellipse cx="13" cy="24" rx="9" ry="5" transform="rotate(-22 13 24)" fill="#FFFFFF" stroke="#2D3142" stroke-width="2.5"/><ellipse cx="13" cy="24.5" rx="5.5" ry="2.6" transform="rotate(-22 13 24.5)" fill="#F9B4C2"/><ellipse cx="51" cy="24" rx="9" ry="5" transform="rotate(22 51 24)" fill="#FFFFFF" stroke="#2D3142" stroke-width="2.5"/><ellipse cx="51" cy="24.5" rx="5.5" ry="2.6" transform="rotate(22 51 24.5)" fill="#F9B4C2"/><path d="M21 15 Q17 8 22 6 Q25 10 25 15 Z" fill="#F6D58E" stroke="#2D3142" stroke-width="2" stroke-linejoin="round"/><path d="M43 15 Q47 8 42 6 Q39 10 39 15 Z" fill="#F6D58E" stroke="#2D3142" stroke-width="2" stroke-linejoin="round"/><rect x="16" y="14" width="32" height="36" rx="14" fill="#FFFFFF" stroke="#2D3142" stroke-width="2.5"/><ellipse cx="26" cy="20.5" rx="5" ry="3.5" transform="rotate(-16 26 20.5)" fill="#2D3142"/><ellipse cx="41" cy="22" rx="2.8" ry="2.2" transform="rotate(20 41 22)" fill="#2D3142"/><circle cx="25" cy="30" r="2.6" fill="#2D3142"/><circle cx="24.2" cy="29.1" r="0.9" fill="#FFFFFF"/><circle cx="39" cy="30" r="2.6" fill="#2D3142"/><circle cx="38.2" cy="29.1" r="0.9" fill="#FFFFFF"/><rect x="17" y="36" width="30" height="17" rx="8.5" fill="#F9C1CE" stroke="#2D3142" stroke-width="2.5"/><ellipse cx="26" cy="44" rx="2.2" ry="3" transform="rotate(-15 26 44)" fill="#8B4A58"/><ellipse cx="38" cy="44" rx="2.2" ry="3" transform="rotate(15 38 44)" fill="#8B4A58"/><path d="M29 48.5 Q32 51 35 48.5" fill="none" stroke="#8B4A58" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </div>
+        <div class="brand-pill">HỌC TOÁN CÙNG HỒNG SƯ PHỤ</div>
+      </header>
+
+      <div class="stage-content">
+        <div class="info-column">
+          <section class="problem-card">
+            <p id="problemText"></p>
+            <div class="question-pill-wrap">
+              <div class="question-pill">Tính độ lớn lực căng mỗi sợi xích (N)?</div>
+            </div>
+          </section>
+
+          <section class="solution-card" id="solutionCard" style="display:none;">
+            <div class="step-header">
+              <span class="step-badge" id="stepBadge">1</span>
+              <h2 class="step-title" id="stepTitle">TÍNH TRỌNG LỰC &amp; DỰNG CHÓP LỰC</h2>
+            </div>
+            <div class="sol-lines" id="solLines"></div>
+            <div id="twCursor" class="tw-cursor"></div>
+
+            <!-- Đồ thị tương tác T(γ) chỉ hiện ở Bước 4 -->
+            <div class="mini-graph-box" id="miniGraphBox" style="display:none;">
+              <canvas id="angleGraphCanvas"></canvas>
+              <div class="graph-hint">Bấm hoặc kéo trên đồ thị để thử góc đỉnh ASC (30° → 130°)</div>
+            </div>
+          </section>
+        </div>
+
+        <section class="canvas-viewport" id="canvasViewport">
+          <canvas id="sceneCanvas"></canvas>
+          <div class="canvas-hud-top">
+            <div class="canvas-top-pill" id="canvasTopPill">T ≈ 22,6 N · ∠ASC = 60°</div>
+            <div class="explore-pill" id="explorePill">
+              <span id="explorePillText">Thử ∠ASC = 60°</span>
+              <button type="button" id="exploreResetBtn">Về 60°</button>
+            </div>
+          </div>
+          <div class="cam-hint">Kéo xoay 360° ngắm Đèn chùm · Cuộn zoom · Đúp đặt lại</div>
+        </section>
+      </div>
+    </main>
+
+    <!-- ===================================================================
+         THANH CÔNG CỤ BÊN PHẢI (+ TỐC ĐỘ MÔ PHỎNG & TỐC ĐỘ CHẠY CỦA CHỮ)
+         =================================================================== -->
+    <aside class="control-panel" id="controlPanel" aria-label="Điều khiển Đèn chùm">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">Điều khiển Đèn chùm</div>
+          <div class="panel-sub">Space: Phát · 1–4: Bước · 0: Chỉ đề · R: Chạy lại chữ · H: Ẩn</div>
+        </div>
+        <button id="editBtn" type="button" class="edit-btn">✎ Sửa đề</button>
+      </div>
+
+      <!-- Status Pill -->
+      <div class="status-pill">
+        <span id="statusGamma">∠ASC = 60°</span>
+        <span id="statusTension">T ≈ 22,6 N</span>
+        <span id="statusBadge" class="status-badge safe">CÂN BẰNG</span>
+      </div>
+
+      <!-- Thanh trượt góc đỉnh ASC (30° -> 130°, mặc định 60° khoá cứng khi phát) -->
+      <div class="panel-section">
+        <div class="sec-head">
+          <span>GÓC ĐỈNH <span style="text-transform:none">∠ASC (γ)</span></span>
+          <span class="sec-val">
+            <span id="gammaRangeVal">30° → 130°</span>
+            <button type="button" id="snapOriginBtn" class="mini-snap-btn">Về 60°</button>
+          </span>
+        </div>
+        <div class="slider-wrap">
+          <input id="gammaSlider" class="styled-range" type="range" min="30" max="130" step="1" value="60" />
+          <button type="button" class="tick-btn" style="left:1.5%;" data-gamma="30">30°</button>
+          <button type="button" id="tickOriginGamma" class="tick-btn origin-tick" style="left:30%;" data-gamma="60">60°</button>
+          <button type="button" class="tick-btn" style="left:60%;" data-gamma="90">90°</button>
+          <button type="button" class="tick-btn" style="left:90%;" data-gamma="120">120°</button>
+        </div>
+
+        <div class="grid-3">
+          <button id="playBtn" type="button" class="p-btn pink-solid">▶ Phát</button>
+          <button id="resetBtn" type="button" class="p-btn">↺ Đặt lại</button>
+          <button id="scriptBtn" type="button" class="p-btn">🎬 Kịch bản</button>
+        </div>
+      </div>
+
+      <!-- TỐC ĐỘ MÔ PHỎNG -->
+      <div class="panel-section">
+        <div class="sec-head">
+          <span>TỐC ĐỘ MÔ PHỎNG</span>
+          <span class="sec-val" id="simSpeedReadout">1,0×</span>
+        </div>
+        <div class="grid-3" id="simSpeedPresets">
+          <button type="button" class="p-btn" data-speed="0.5">0,5×</button>
+          <button type="button" class="p-btn amber-solid" data-speed="1">1×</button>
+          <button type="button" class="p-btn" data-speed="2">2×</button>
+        </div>
+        <div class="fine-row">
+          <button id="simDecBtn" type="button" class="mini-round-btn" title="Phím [">−</button>
+          <input id="simSpeedSlider" class="styled-range amber-range" type="range" min="0.2" max="4" step="0.1" value="1" style="flex:1;" />
+          <button id="simIncBtn" type="button" class="mini-round-btn" title="Phím ]">+</button>
+          <span class="fine-pill-val" id="simFineVal">1,0×</span>
+        </div>
+      </div>
+
+      <!-- TỐC ĐỘ CHẠY CỦA CHỮ -->
+      <div class="text-speed-box">
+        <div class="ts-head">
+          <span>TỐC ĐỘ CHẠY CỦA CHỮ</span>
+          <span class="ts-badge" id="textSpeedBadge">0,35× · ~6 kt/s</span>
+        </div>
+        <div class="grid-4" id="textSpeedPresets">
+          <button type="button" class="p-btn amber-solid" data-ts="0.35">Chậm</button>
+          <button type="button" class="p-btn" data-ts="1">Vừa</button>
+          <button type="button" class="p-btn" data-ts="2">Nhanh</button>
+          <button type="button" class="p-btn" data-ts="instant">Tức thì</button>
+        </div>
+        <div class="fine-row">
+          <button id="tsDecBtn" type="button" class="mini-round-btn" title="Phím ,">−</button>
+          <input id="tsSlider" class="styled-range" type="range" min="0.1" max="3" step="0.05" value="0.35" style="flex:1;" />
+          <button id="tsIncBtn" type="button" class="mini-round-btn" title="Phím .">+</button>
+          <button id="replayTextBtn" type="button" class="p-btn" style="padding:4px 8px;font-size:10.6px;" title="Phím R">↻ Chạy lại chữ</button>
+        </div>
+      </div>
+
+      <div class="panel-divider"></div>
+
+      <!-- Bước lời giải (phím 1–4) -->
+      <div class="panel-section">
+        <div class="sec-head"><span>BƯỚC LỜI GIẢI (PHÍM 1–4)</span></div>
+        <div class="grid-4" id="stepBtns">
+          <button type="button" class="p-btn" data-step="1">B1</button>
+          <button type="button" class="p-btn" data-step="2">B2</button>
+          <button type="button" class="p-btn" data-step="3">B3</button>
+          <button type="button" class="p-btn" data-step="4">B4</button>
+        </div>
+      </div>
+
+      <div class="panel-divider"></div>
+
+      <!-- Chế độ Camera & Hiển thị -->
+      <div class="panel-section">
+        <div class="sec-head"><span>CHẾ ĐỘ CAMERA &amp; HIỂN THỊ</span></div>
+        <div class="grid-2">
+          <button id="camStdBtn" type="button" class="p-btn amber-solid">Góc chuẩn</button>
+          <button id="camSideBtn" type="button" class="p-btn">Nhìn ngang</button>
+        </div>
+        <div class="grid-2">
+          <label class="chk-pill">
+            <input id="chkAutoRot" type="checkbox" checked />
+            <span class="chk-box"><svg viewBox="0 0 12 10" fill="none"><path d="M1.5 5.2L4.4 8.2L10.5 1.8" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span>Tự xoay 3D</span>
+          </label>
+          <label class="chk-pill">
+            <input id="chkPyramid" type="checkbox" checked />
+            <span class="chk-box"><svg viewBox="0 0 12 10" fill="none"><path d="M1.5 5.2L4.4 8.2L10.5 1.8" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span>Hình chóp lực</span>
+          </label>
+          <label class="chk-pill">
+            <input id="chkLabels" type="checkbox" checked />
+            <span class="chk-box"><svg viewBox="0 0 12 10" fill="none"><path d="M1.5 5.2L4.4 8.2L10.5 1.8" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span>Nhãn lực &amp; góc</span>
+          </label>
+          <label class="chk-pill">
+            <input id="chkTypewriter" type="checkbox" checked />
+            <span class="chk-box"><svg viewBox="0 0 12 10" fill="none"><path d="M1.5 5.2L4.4 8.2L10.5 1.8" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span>Chữ chạy</span>
+          </label>
+          <label class="chk-pill">
+            <input id="chkSway" type="checkbox" checked />
+            <span class="chk-box"><svg viewBox="0 0 12 10" fill="none"><path d="M1.5 5.2L4.4 8.2L10.5 1.8" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span>Đung đưa nhẹ</span>
+          </label>
+          <label class="chk-pill">
+            <input id="chkLampGlow" type="checkbox" checked />
+            <span class="chk-box"><svg viewBox="0 0 12 10" fill="none"><path d="M1.5 5.2L4.4 8.2L10.5 1.8" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span>Bật sáng đèn</span>
+          </label>
+          <label class="chk-pill span-2" title="Mặc định TẮT để góc ASC luôn cố định đúng đề bài khi quay video">
+            <input id="chkSweepGamma" type="checkbox" />
+            <span class="chk-box"><svg viewBox="0 0 12 10" fill="none"><path d="M1.5 5.2L4.4 8.2L10.5 1.8" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span>Quét thử góc ∠ASC (35° → 125°)</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="panel-divider"></div>
+
+      <div class="grid-2">
+        <button id="layoutBtn" type="button" class="p-btn">Khung rộng</button>
+        <button id="hideHudBtn" type="button" class="p-btn">Ẩn điều khiển (H)</button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Hộp thoại Sửa đề / Thông số -->
+  <div id="editModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <h3 id="modalTitle">Sửa đề / Thông số Đèn chùm</h3>
+      <p class="note">Lưu xong sẽ cập nhật lại đề bài, 4 bước lời giải KaTeX, đồ thị lực căng và mô hình 3D.</p>
+
+      <div class="preset-chips">
+        <button type="button" class="preset-chip" data-m="8" data-a="60" data-g="9.8">Câu 46 gốc (8 kg, 60°, 9,8)</button>
+        <button type="button" class="preset-chip" data-m="10" data-a="90" data-g="9.8">Góc 90° (10 kg)</button>
+        <button type="button" class="preset-chip" data-m="6" data-a="120" data-g="10">Góc 120° (6 kg, g=10)</button>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="inMass">Khối lượng m (kg)</label>
+          <input id="inMass" type="number" min="0.5" max="200" step="0.5" value="8" />
+        </div>
+        <div class="field">
+          <label for="inGamma">Góc ∠ASC (30°–130°)</label>
+          <input id="inGamma" type="number" min="30" max="130" step="1" value="60" />
+        </div>
+        <div class="field">
+          <label for="inG">Gia tốc g (m/s²)</label>
+          <input id="inG" type="number" min="1" max="25" step="0.1" value="9.8" />
+        </div>
+      </div>
+
+      <div style="font-size:10.6px;font-weight:700;color:#6E6359;margin-bottom:5px;">Màu chao đĩa đèn chùm</div>
+      <div class="color-swatches" id="colorSwatches">
+        <button type="button" class="color-swatch active" data-shade="amber"><span class="swatch-dot" style="background:#EA6A1F;"></span>Cam Hổ Phách</button>
+        <button type="button" class="color-swatch" data-shade="cream"><span class="swatch-dot" style="background:#F3D6A4;"></span>Vàng Kem</button>
+        <button type="button" class="color-swatch" data-shade="pearl"><span class="swatch-dot" style="background:#E8EEF4;"></span>Trắng Ngọc</button>
+        <button type="button" class="color-swatch" data-shade="teal"><span class="swatch-dot" style="background:#2A9D8F;"></span>Xanh Ngọc</button>
+        <button type="button" class="color-swatch" data-shade="rose"><span class="swatch-dot" style="background:#D96B90;"></span>Hồng Pastel</button>
+      </div>
+
+      <div class="live-preview-box" id="modalPreview">P = 78,4 N · T ≈ 22,6 N</div>
+
+      <div class="modal-actions">
+        <button id="cancelModalBtn" type="button" class="p-btn">Đóng</button>
+        <button id="applyModalBtn" type="button" class="p-btn pink-solid">Lưu đề bài</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* =====================================================================
+         1. NẠP KATEX THÔNG MINH (CDN -> LOCAL ./katex/ -> FALLBACK CAMBRIA MATH)
+         ===================================================================== */
+      let katexReady = false;
+
+      function ensureKaTeX() {
+        return new Promise((resolve) => {
+          if (window.katex && typeof window.katex.renderToString === "function") {
+            katexReady = true;
+            return resolve(true);
+          }
+          if (window.location && window.location.protocol === "blob:") {
+            katexReady = false;
+            return resolve(false);
+          }
+          let settled = false;
+          const finish = (ok) => {
+            if (settled) return;
+            settled = true;
+            katexReady = ok;
+            resolve(ok);
+          };
+          const timer = setTimeout(() => finish(false), 1500);
+
+          const localCss = document.createElement("link");
+          localCss.rel = "stylesheet";
+          localCss.href = "./katex/katex.min.css";
+          document.head.appendChild(localCss);
+
+          const localJs = document.createElement("script");
+          localJs.src = "./katex/katex.min.js";
+          localJs.onload = () => {
+            clearTimeout(timer);
+            finish(Boolean(window.katex && window.katex.renderToString));
+          };
+          localJs.onerror = () => {
+            clearTimeout(timer);
+            finish(false);
+          };
+          document.head.appendChild(localJs);
+        });
+      }
+
+      function tex(latex, displayMode = false) {
+        if (katexReady && window.katex) {
+          try {
+            return window.katex.renderToString(latex, {
+              displayMode,
+              throwOnError: false,
+              strict: false,
+            });
+          } catch (_) {}
+        }
+        const clean = latex
+          .replace(/\\overrightarrow\{([^}]+)\}/g, '<span class="vec-fb">$1</span>')
+          .replace(/\\vec\{([^}]+)\}/g, '<span class="vec-fb">$1</span>')
+          .replace(/\\widehat\{([^}]+)\}/g, '∠$1')
+          .replace(/\\text\{([^}]+)\}/g, '$1')
+          .replace(/\\mathbf\{([^}]+)\}/g, '<strong>$1</strong>')
+          .replace(/\\bigl|\\bigr|\\quad/g, ' ')
+          .replace(/\\,|\\;/g, ' ')
+          .replace(/\\cdot/g, ' · ')
+          .replace(/\\approx/g, ' ≈ ')
+          .replace(/\\Rightarrow/g, ' ⇒ ')
+          .replace(/\\Leftrightarrow/g, ' ⇔ ')
+          .replace(/\\perp/g, ' ⊥ ')
+          .replace(/\\triangle/g, '△')
+          .replace(/\\circ/g, '°')
+          .replace(/\\sqrt\{([^}]+)\}/g, '√$1')
+          .replace(/\\dfrac\{([^}]+)\}\{([^}]+)\}/g, '($1/$2)')
+          .replace(/\{,\}/g, ',')
+          .replace(/\\cos/g, 'cos');
+        return `<span class="math-fb">${clean}</span>`;
+      }
+
+      /* =====================================================================
+         2. ĐỊNH DẠNG SỐ CHUẨN VIỆT NAM (KHÔNG MẤT SỐ 0 ĐUÔI)
+         ===================================================================== */
+      function fmtTrimVN(val, maxDigits = 2) {
+        if (!Number.isFinite(val)) return "0";
+        return val.toFixed(maxDigits).replace(/\.?0+$/, "").replace(".", ",").replace("-", "−");
+      }
+
+      function fmtTrimTex(val, maxDigits = 2) {
+        if (!Number.isFinite(val)) return "0";
+        const s = val.toFixed(maxDigits).replace(/\.?0+$/, "");
+        return s.replace(".", "{,}");
+      }
+
+      function fmtFixedVN(val, digits = 1) {
+        if (!Number.isFinite(val)) return "0";
+        return val.toFixed(digits).replace(".", ",").replace("-", "−");
+      }
+
+      function fmtFixedTex(val, digits = 1) {
+        if (!Number.isFinite(val)) return "0";
+        return val.toFixed(digits).replace(".", "{,}");
+      }
+
+      /* =====================================================================
+         3. BẢNG MÀU CHAO ĐÈN & HỆ TOÁN HỌC CHUẨN XÁC
+         ===================================================================== */
+      const SHADES = {
+        amber: {
+          outerLight: "#F58229", outerMid: "#DF6016", outerDark: "#B5450C",
+          innerGlow: "#FFF6D6", rim: "#263663", glow: "rgba(255, 200, 96, 0.44)",
+        },
+        cream: {
+          outerLight: "#FBE7BE", outerMid: "#E8C688", outerDark: "#C59E5E",
+          innerGlow: "#FFFDF2", rim: "#5A452C", glow: "rgba(255, 232, 160, 0.44)",
+        },
+        pearl: {
+          outerLight: "#F8FAFC", outerMid: "#DDE5EE", outerDark: "#B2C0CF",
+          innerGlow: "#FFFFFF", rim: "#334155", glow: "rgba(255, 250, 224, 0.42)",
+        },
+        teal: {
+          outerLight: "#46BFA9", outerMid: "#2A9D8F", outerDark: "#1D7368",
+          innerGlow: "#ECFFF9", rim: "#1C3F4A", glow: "rgba(180, 255, 235, 0.36)",
+        },
+        rose: {
+          outerLight: "#EC8EB0", outerMid: "#D4648B", outerDark: "#A64166",
+          innerGlow: "#FFF2F6", rim: "#4D2234", glow: "rgba(255, 206, 224, 0.40)",
+        },
+      };
+
+      // Giá trị đề bài gốc (Câu 46)
+      const savedProblem = {
+        m: 8,
+        g: 9.8,
+        gamma0Deg: 60,
+        shade: "amber",
+      };
+
+      let pendingShade = savedProblem.shade;
+
+      // Tính toàn bộ đại lượng vật lý & hình học chính xác
+      function computeMath(m, g, gammaDeg) {
+        const P = m * g;
+        const SO = P / 4;
+        const halfDeg = gammaDeg / 2;
+        const halfRad = (halfDeg * Math.PI) / 180;
+        const cosHalf = Math.cos(halfRad);
+        const T = SO / cosHalf; // T = SA_1 = SO_1 / cos(∠ASC / 2)
+        const Tround1 = Math.round(T * 10) / 10;
+
+        let cosTex = `\\cos ${fmtTrimTex(halfDeg, 1)}^\\circ`;
+        let exactTex = "";
+        let hasExact = false;
+
+        if (gammaDeg === 60) {
+          hasExact = true;
+          cosTex = `\\dfrac{\\sqrt{3}}{2}`;
+          exactTex = `\\dfrac{${fmtTrimTex(2 * SO, 2)}\\sqrt{3}}{3}`;
+        } else if (gammaDeg === 90) {
+          hasExact = true;
+          cosTex = `\\dfrac{\\sqrt{2}}{2}`;
+          exactTex = `${fmtTrimTex(SO, 2)}\\sqrt{2}`;
+        } else if (gammaDeg === 120) {
+          hasExact = true;
+          cosTex = `\\dfrac{1}{2}`;
+          exactTex = `${fmtTrimTex(2 * SO, 2)}`;
+        }
+
+        // Góc dây xích tạo với mặt phẳng đĩa nằm ngang: 90° - γ/2
+        const elevDeg = 90 - halfDeg;
+        const highTension = T > P * 0.45; // Cảnh báo khi dây quá choãi khiến lực căng rất lớn
+
+        return {
+          m, g, gammaDeg, halfDeg, halfRad, elevDeg,
+          P, SO, cosHalf, T, Tround1,
+          cosTex, exactTex, hasExact, highTension,
+        };
+      }
+
+      const BASE_CHARS_PER_SEC = 16;
+
+      const state = {
+        gammaDeg: 60,            // Góc đỉnh ∠ASC hiện tại (khoá cứng khi Phát trừ khi bật sweepGamma)
+        playing: false,
+        sweepGamma: false,       // Mặc định TẮT để góc ∠ASC luôn giữ chuẩn 60° khi quay
+        sweepDir: 1,
+        simSpeed: 1.0,
+        textSpeed: 0.35,         // Mặc định Chậm (~6 kt/s)
+        textInstant: false,
+        typewriterOn: true,
+        showCursor: true,
+        step: 0,                 // 0 = chỉ hiện đề bài; bấm B1 mới hiện & chạy lời giải
+        camMode: "std",
+        autoRotate: true,
+        showPyramid: true,
+        showLabels: true,
+        swayOn: true,
+        lampGlow: true,
+        wideMode: false,
+        stageScale: 1,
+        // Camera 3D góc chuẩn đẹp thấy rõ 4 dây xích, chao đèn và tam giác SAC
+        yaw: -0.46,
+        pitch: 0.22,
+        targetYaw: -0.46,
+        targetPitch: 0.22,
+        zoom: 1.0,
+        dragging: false,
+        lastX: 0,
+        lastY: 0,
+        // Typewriter
+        tokens: [],
+        revealedCount: 0,
+        tokenAcc: 0,
+        typePauseTimer: 0,
+        // Kịch bản tự động
+        scriptActive: false,
+        scriptWaitTimer: 0,
+        animTime: 0,
+        lastFrame: performance.now(),
+        graphDragging: false,
+      };
+
+      const dom = {
+        stage: document.getElementById("stage"),
+        problemText: document.getElementById("problemText"),
+        solutionCard: document.getElementById("solutionCard"),
+        stepBadge: document.getElementById("stepBadge"),
+        stepTitle: document.getElementById("stepTitle"),
+        solLines: document.getElementById("solLines"),
+        twCursor: document.getElementById("twCursor"),
+        miniGraphBox: document.getElementById("miniGraphBox"),
+        angleGraphCanvas: document.getElementById("angleGraphCanvas"),
+        canvasViewport: document.getElementById("canvasViewport"),
+        canvas: document.getElementById("sceneCanvas"),
+        canvasTopPill: document.getElementById("canvasTopPill"),
+        explorePill: document.getElementById("explorePill"),
+        explorePillText: document.getElementById("explorePillText"),
+        exploreResetBtn: document.getElementById("exploreResetBtn"),
+        statusGamma: document.getElementById("statusGamma"),
+        statusTension: document.getElementById("statusTension"),
+        statusBadge: document.getElementById("statusBadge"),
+        gammaSlider: document.getElementById("gammaSlider"),
+        snapOriginBtn: document.getElementById("snapOriginBtn"),
+        tickOriginGamma: document.getElementById("tickOriginGamma"),
+        playBtn: document.getElementById("playBtn"),
+        resetBtn: document.getElementById("resetBtn"),
+        scriptBtn: document.getElementById("scriptBtn"),
+        simSpeedSlider: document.getElementById("simSpeedSlider"),
+        simDecBtn: document.getElementById("simDecBtn"),
+        simIncBtn: document.getElementById("simIncBtn"),
+        simSpeedReadout: document.getElementById("simSpeedReadout"),
+        simFineVal: document.getElementById("simFineVal"),
+        tsSlider: document.getElementById("tsSlider"),
+        tsDecBtn: document.getElementById("tsDecBtn"),
+        tsIncBtn: document.getElementById("tsIncBtn"),
+        textSpeedBadge: document.getElementById("textSpeedBadge"),
+        replayTextBtn: document.getElementById("replayTextBtn"),
+        camStdBtn: document.getElementById("camStdBtn"),
+        camSideBtn: document.getElementById("camSideBtn"),
+        chkAutoRot: document.getElementById("chkAutoRot"),
+        chkPyramid: document.getElementById("chkPyramid"),
+        chkLabels: document.getElementById("chkLabels"),
+        chkTypewriter: document.getElementById("chkTypewriter"),
+        chkSway: document.getElementById("chkSway"),
+        chkLampGlow: document.getElementById("chkLampGlow"),
+        chkSweepGamma: document.getElementById("chkSweepGamma"),
+        layoutBtn: document.getElementById("layoutBtn"),
+        hideHudBtn: document.getElementById("hideHudBtn"),
+        restoreHudBtn: document.getElementById("restoreHudBtn"),
+        editBtn: document.getElementById("editBtn"),
+        editModal: document.getElementById("editModal"),
+        inMass: document.getElementById("inMass"),
+        inGamma: document.getElementById("inGamma"),
+        inG: document.getElementById("inG"),
+        modalPreview: document.getElementById("modalPreview"),
+        cancelModalBtn: document.getElementById("cancelModalBtn"),
+        applyModalBtn: document.getElementById("applyModalBtn"),
+      };
+
+      const ctx = dom.canvas.getContext("2d");
+      const gCtx = dom.angleGraphCanvas.getContext("2d");
+
+      function paintRangeFill(el) {
+        const min = parseFloat(el.min) || 0;
+        const max = parseFloat(el.max) || 1;
+        const val = parseFloat(el.value) || 0;
+        el.style.setProperty("--pct", `${Math.max(0, Math.min(100, ((val - min) / (max - min)) * 100))}%`);
+      }
+
+      /* =====================================================================
+         4. GÕ CHỮ KATEX KHÔNG PHÁ LAYOUT (ZERO-LAYOUT-SHIFT)
+         ===================================================================== */
+      function tokenizeForTypewriter(container) {
+        const tokens = [];
+        function walk(node) {
+          if (node.nodeType === Node.TEXT_NODE) {
+            const text = node.textContent;
+            if (!text || !text.trim().length) return;
+            const frag = document.createDocumentFragment();
+            for (let i = 0; i < text.length; i++) {
+              const sp = document.createElement("span");
+              sp.className = "tw-ch";
+              sp.textContent = text[i];
+              frag.appendChild(sp);
+              tokens.push(sp);
+            }
+            node.parentNode.replaceChild(frag, node);
+            return;
+          }
+          if (node.nodeType === Node.ELEMENT_NODE) {
+            if (node.classList.contains("katex-mathml")) return;
+            if (node.classList.contains("katex") || node.classList.contains("math-fb")) {
+              node.classList.add("tw-math");
+              tokens.push(node);
+              return;
+            }
+            Array.from(node.childNodes).forEach(walk);
+          }
+        }
+        Array.from(container.childNodes).forEach(walk);
+        return tokens;
+      }
+
+      function applyTokenVisibility() {
+        const n = state.tokens.length;
+        const showInstant = !state.typewriterOn || state.textInstant;
+        const count = showInstant ? n : Math.min(n, state.revealedCount);
+
+        for (let i = 0; i < n; i++) {
+          state.tokens[i].classList.toggle("tw-hidden", i >= count);
+        }
+
+        if (!showInstant && state.showCursor && count > 0 && count < n) {
+          const target = state.tokens[count - 1];
+          const cardRect = dom.solutionCard.getBoundingClientRect();
+          const tRect = target.getBoundingClientRect();
+          const sc = state.stageScale || 1;
+          if (tRect.width > 0 && tRect.height > 0) {
+            dom.twCursor.style.left = `${(tRect.right - cardRect.left) / sc + 1}px`;
+            dom.twCursor.style.top = `${(tRect.top - cardRect.top) / sc + Math.max(0, (tRect.height / sc - 16) * 0.5)}px`;
+            dom.twCursor.classList.add("active");
+            return;
+          }
+        }
+        dom.twCursor.classList.remove("active");
+      }
+
+      function restartTypewriter() {
+        state.revealedCount = 0;
+        state.tokenAcc = 0;
+        state.typePauseTimer = 0;
+        state.scriptWaitTimer = 0;
+        applyTokenVisibility();
+      }
+
+      // Thẻ Đề bài luôn khoá theo thông số đề đã lưu
+      function renderProblemCard() {
+        const mStr = fmtTrimTex(savedProblem.m, 2);
+        const gStr = fmtTrimTex(savedProblem.g, 2);
+        const a0Str = fmtTrimTex(savedProblem.gamma0Deg, 0);
+
+        dom.problemText.innerHTML =
+          `<span class="prob-tag">CÂU 46</span>` +
+          `Một chiếc đèn chùm treo có khối lượng ${tex(`m = ${mStr}\\text{ kg}`)} với đĩa đèn được giữ bởi bốn đoạn xích ${tex("SA,\\, SB,\\, SC,\\, SD")} ` +
+          `sao cho ${tex("S.ABCD")} là hình chóp tứ giác đều có ${tex(`\\widehat{ASC} = ${a0Str}^\\circ`)}. ` +
+          `Biết ${tex("\\vec{P} = m\\vec{g}")} với ${tex(`g = ${gStr}\\text{ m/s}^2`)}. ` +
+          `Tính độ lớn lực căng mỗi sợi xích (làm tròn đến hàng phần mười).`;
+      }
+
+      function buildStepHtml() {
+        const c = computeMath(savedProblem.m, savedProblem.g, state.gammaDeg);
+        const mTex = fmtTrimTex(c.m, 2);
+        const gTex = fmtTrimTex(c.g, 2);
+        const pTex = fmtTrimTex(c.P, 2);
+        const soTex = fmtTrimTex(c.SO, 2);
+
+        if (state.step === 1) {
+          dom.stepTitle.textContent = "TRỌNG LỰC P & HÌNH CHÓP LỰC";
+          return `
+            <div class="sol-line">Trọng lượng đèn chùm: ${tex(`P = m \\cdot g = ${mTex} \\cdot ${gTex} = ${pTex}\\text{ (N)}`)}.</div>
+            <div class="sol-line soft">Đặt ${tex("\\overrightarrow{SA_1}=\\overrightarrow{F_1},\\; \\overrightarrow{SB_1}=\\overrightarrow{F_2},\\; \\overrightarrow{SC_1}=\\overrightarrow{F_3},\\; \\overrightarrow{SD_1}=\\overrightarrow{F_4}")} biểu diễn 4 lực căng dây.</div>
+            <div class="sol-line hl">Vì ${tex("S.ABCD")} là chóp tứ giác đều ${tex("\\Rightarrow S.A_1B_1C_1D_1")} đều, tâm ${tex("O_1")}, ${tex("SA_1 = SB_1 = SC_1 = SD_1 = T")}.</div>
+          `;
+        }
+        if (state.step === 2) {
+          dom.stepTitle.textContent = "TỔNG HỢP 4 LỰC CĂNG XÍCH";
+          return `
+            <div class="sol-line">${tex("\\overrightarrow{F_1} + \\overrightarrow{F_2} + \\overrightarrow{F_3} + \\overrightarrow{F_4} = \\overrightarrow{SA_1} + \\overrightarrow{SB_1} + \\overrightarrow{SC_1} + \\overrightarrow{SD_1}")}</div>
+            <div class="sol-line soft">${tex("= 4\\overrightarrow{SO_1} + (\\overrightarrow{O_1A_1} + \\overrightarrow{O_1C_1}) + (\\overrightarrow{O_1B_1} + \\overrightarrow{O_1D_1})")}</div>
+            <div class="sol-line soft">Vì ${tex("O_1")} là tâm hình vuông ${tex("A_1B_1C_1D_1")}: ${tex("\\overrightarrow{O_1A_1}+\\overrightarrow{O_1C_1}=\\overrightarrow{0},\\; \\overrightarrow{O_1B_1}+\\overrightarrow{O_1D_1}=\\overrightarrow{0}")}.</div>
+            <div class="sol-line hl">${tex("\\overrightarrow{F_1} + \\overrightarrow{F_2} + \\overrightarrow{F_3} + \\overrightarrow{F_4} = 4\\overrightarrow{SO_1}")}</div>
+          `;
+        }
+        if (state.step === 3) {
+          dom.stepTitle.textContent = "ĐIỀU KIỆN CÂN BẰNG — TÍNH SO₁";
+          return `
+            <div class="sol-line soft">Để đèn chùm đứng yên cân bằng, hợp lực 4 sợi xích cân bằng với trọng lực ${tex("\\vec{P}")}:</div>
+            <div class="sol-line">${tex(`|4\\overrightarrow{SO_1}| = |\\vec{P}| \\Leftrightarrow 4\\,SO_1 = ${pTex}`)}</div>
+            <div class="sol-line hl">${tex(`SO_1 = \\dfrac{${pTex}}{4} = ${soTex}\\text{ (N)}`)}</div>
+          `;
+        }
+        dom.stepTitle.textContent = "TÍNH LỰC CĂNG T & KẾT QUẢ";
+        const halfStr = fmtTrimTex(c.halfDeg, 1);
+        const tFinalTex = c.hasExact
+          ? `T = SA_1 = ${c.exactTex} \\approx \\mathbf{${fmtFixedTex(c.Tround1, 1)}\\text{ (N)}}`
+          : `T = SA_1 \\approx \\mathbf{${fmtFixedTex(c.Tround1, 1)}\\text{ (N)}}`;
+        return `
+          <div class="sol-line soft">Xét ${tex("\\triangle SO_1A_1")} vuông tại ${tex("O_1")} có ${tex(`\\widehat{A_1SO_1} = \\dfrac{\\widehat{ASC}}{2} = ${halfStr}^\\circ`)}:</div>
+          <div class="sol-line soft">${tex(`\\cos ${halfStr}^\\circ = \\dfrac{SO_1}{SA_1} \\Rightarrow SA_1 = \\dfrac{SO_1}{\\cos ${halfStr}^\\circ} = \\dfrac{${soTex}}{${c.cosTex}}`)}</div>
+          <div class="sol-line hl">${tex(tFinalTex)}</div>
+        `;
+      }
+
+      function renderStepCard(doTypewriterReset = false) {
+        if (state.step === 0) {
+          dom.solutionCard.style.display = "none";
+          dom.miniGraphBox.style.display = "none";
+          dom.twCursor.classList.remove("active");
+          state.tokens = [];
+          state.revealedCount = 0;
+          state.tokenAcc = 0;
+          state.typePauseTimer = 0;
+          return;
+        }
+        dom.solutionCard.style.display = "flex";
+        dom.stepBadge.textContent = String(state.step);
+        dom.miniGraphBox.style.display = state.step === 4 ? "block" : "none";
+        dom.solLines.innerHTML = buildStepHtml();
+        state.tokens = tokenizeForTypewriter(dom.solLines);
+
+        if (doTypewriterReset) {
+          state.revealedCount = 0;
+          state.tokenAcc = 0;
+          state.typePauseTimer = 0;
+        } else {
+          state.revealedCount = state.tokens.length;
+        }
+        applyTokenVisibility();
+        if (state.step === 4) {
+          requestAnimationFrame(renderAngleGraph);
+        }
+      }
+
+      /* =====================================================================
+         5. ĐỒNG BỘ GIAO DIỆN & ĐỒ THỊ TƯƠNG TÁC T(γ) BƯỚC 4
+         ===================================================================== */
+      function syncAllUI(resetTypewriter = false) {
+        const c = computeMath(savedProblem.m, savedProblem.g, state.gammaDeg);
+        renderProblemCard();
+
+        const gInt = Math.round(state.gammaDeg);
+        dom.statusGamma.textContent = `∠ASC = ${gInt}°`;
+        dom.statusTension.textContent = `T ≈ ${fmtFixedVN(c.Tround1, 1)} N`;
+        dom.statusBadge.textContent = c.highTension ? "CĂNG LỚN" : "CÂN BẰNG";
+        dom.statusBadge.className = `status-badge ${c.highTension ? "warn" : "safe"}`;
+
+        dom.canvasTopPill.textContent = `T ≈ ${fmtFixedVN(c.Tround1, 1)} N · ∠ASC = ${gInt}°`;
+
+        const exploring = gInt !== savedProblem.gamma0Deg;
+        dom.explorePill.classList.toggle("show", exploring);
+        dom.explorePillText.textContent = `Thử ∠ASC = ${gInt}°`;
+        dom.exploreResetBtn.textContent = `Về ${savedProblem.gamma0Deg}°`;
+        dom.snapOriginBtn.classList.toggle("show", exploring);
+        dom.snapOriginBtn.textContent = `Về ${savedProblem.gamma0Deg}°`;
+
+        const pctOrig = ((savedProblem.gamma0Deg - 30) / (130 - 30)) * 100;
+        dom.tickOriginGamma.style.left = `${Math.max(2, Math.min(98, pctOrig))}%`;
+        dom.tickOriginGamma.dataset.gamma = String(savedProblem.gamma0Deg);
+        dom.tickOriginGamma.textContent = `${savedProblem.gamma0Deg}°`;
+
+        dom.gammaSlider.value = String(gInt);
+        paintRangeFill(dom.gammaSlider);
+
+        renderStepCard(resetTypewriter);
+        if (state.step === 4) {
+          renderAngleGraph();
+        }
+      }
+
+      function renderAngleGraph() {
+        const w = Math.round(dom.angleGraphCanvas.clientWidth);
+        const h = Math.round(dom.angleGraphCanvas.clientHeight);
+        if (w < 10 || h < 10) return;
+
+        const dpr = Math.min(4, Math.max(window.devicePixelRatio || 1, 2) * (state.stageScale || 1));
+        const targetW = Math.round(w * dpr);
+        const targetH = Math.round(h * dpr);
+        if (dom.angleGraphCanvas.width !== targetW || dom.angleGraphCanvas.height !== targetH) {
+          dom.angleGraphCanvas.width = targetW;
+          dom.angleGraphCanvas.height = targetH;
+        }
+        gCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        gCtx.imageSmoothingEnabled = true;
+        gCtx.imageSmoothingQuality = "high";
+        gCtx.clearRect(0, 0, w, h);
+
+        const pL = 36, pR = 12, pT = 10, pB = 18;
+        const pw = Math.max(1, w - pL - pR);
+        const ph = Math.max(1, h - pT - pB);
+        const aMin = 30, aMax = 130;
+
+        const P = savedProblem.m * savedProblem.g;
+        const evalT = (deg) => (P / 4) / Math.cos((deg * Math.PI) / 360);
+        const yMin = Math.floor((evalT(aMin) * 0.85) / 5) * 5;
+        const yMax = Math.ceil((evalT(aMax) * 1.08) / 5) * 5;
+
+        const mapX = (deg) => pL + ((deg - aMin) / (aMax - aMin)) * pw;
+        const mapY = (val) => pT + ph - ((val - yMin) / Math.max(1, yMax - yMin)) * ph;
+
+        // Trục tọa độ
+        gCtx.strokeStyle = "#CBBBA8";
+        gCtx.lineWidth = 1;
+        gCtx.beginPath();
+        gCtx.moveTo(pL, pT);
+        gCtx.lineTo(pL, pT + ph);
+        gCtx.lineTo(pL + pw, pT + ph);
+        gCtx.stroke();
+
+        // Đường cong T(γ)
+        gCtx.strokeStyle = "#C2356B";
+        gCtx.lineWidth = 2.2;
+        gCtx.lineCap = "round";
+        gCtx.beginPath();
+        for (let deg = aMin; deg <= aMax; deg += 1) {
+          const sx = mapX(deg);
+          const sy = mapY(evalT(deg));
+          if (deg === aMin) gCtx.moveTo(sx, sy);
+          else gCtx.lineTo(sx, sy);
+        }
+        gCtx.stroke();
+
+        // Mốc góc đề bài γ₀
+        const x0 = mapX(savedProblem.gamma0Deg);
+        const y0v = mapY(evalT(savedProblem.gamma0Deg));
+        gCtx.save();
+        gCtx.setLineDash([2, 2]);
+        gCtx.strokeStyle = "rgba(36, 91, 42, 0.55)";
+        gCtx.beginPath();
+        gCtx.moveTo(x0, y0v);
+        gCtx.lineTo(x0, pT + ph);
+        gCtx.stroke();
+        gCtx.restore();
+        gCtx.fillStyle = "#245B2A";
+        gCtx.beginPath();
+        gCtx.arc(x0, y0v, 3.6, 0, Math.PI * 2);
+        gCtx.fill();
+
+        // Điểm đang chọn
+        const curT = evalT(state.gammaDeg);
+        const cx = mapX(state.gammaDeg);
+        const cy = mapY(curT);
+        gCtx.save();
+        gCtx.setLineDash([2, 2]);
+        gCtx.strokeStyle = "rgba(194, 53, 107, 0.55)";
+        gCtx.beginPath();
+        gCtx.moveTo(cx, cy);
+        gCtx.lineTo(cx, pT + ph);
+        gCtx.stroke();
+        gCtx.restore();
+
+        gCtx.fillStyle = "#C2356B";
+        gCtx.beginPath();
+        gCtx.arc(cx, cy, 4.8, 0, Math.PI * 2);
+        gCtx.fill();
+        gCtx.strokeStyle = "#FFFFFF";
+        gCtx.lineWidth = 1.6;
+        gCtx.stroke();
+
+        // Nhãn trục & giá trị
+        gCtx.fillStyle = "#6E6359";
+        gCtx.font = "700 8.8px -apple-system, BlinkMacSystemFont, sans-serif";
+        gCtx.textAlign = "right";
+        gCtx.textBaseline = "middle";
+        gCtx.fillText(`${yMax} N`, pL - 4, pT + 4);
+        gCtx.fillText(`${yMin} N`, pL - 4, pT + ph);
+
+        gCtx.textAlign = "center";
+        gCtx.textBaseline = "top";
+        for (const tickDeg of [30, 60, 90, 120]) {
+          gCtx.fillStyle = tickDeg === savedProblem.gamma0Deg ? "#245B2A" : "#7D6F63";
+          gCtx.fillText(`${tickDeg}°`, mapX(tickDeg), pT + ph + 4);
+        }
+
+        const lblTxt = `${fmtFixedVN(Math.round(curT * 10) / 10, 1)} N`;
+        const lblX = Math.max(pL + 26, Math.min(w - 28, cx));
+        const lblY = Math.max(pT + 9, cy - 11);
+        gCtx.fillStyle = "#9B2855";
+        gCtx.font = "800 9.4px -apple-system, BlinkMacSystemFont, sans-serif";
+        gCtx.textAlign = "center";
+        gCtx.textBaseline = "middle";
+        gCtx.fillText(lblTxt, lblX, lblY);
+      }
+
+      /* =====================================================================
+         6. TIỆN ÍCH 3D CANVAS & MÔ HÌNH ĐÈN CHÙM 4 DÂY XÍCH SIÊU NÉT
+         ===================================================================== */
+      function resizeCanvas() {
+        const w = Math.max(1, Math.round(dom.canvas.clientWidth));
+        const h = Math.max(1, Math.round(dom.canvas.clientHeight));
+        const dpr = Math.min(4, Math.max(window.devicePixelRatio || 1, 2) * (state.stageScale || 1));
+        const targetW = Math.round(w * dpr);
+        const targetH = Math.round(h * dpr);
+        if (dom.canvas.width !== targetW || dom.canvas.height !== targetH) {
+          dom.canvas.width = targetW;
+          dom.canvas.height = targetH;
+        }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        return { w, h };
+      }
+
+      function drawArrow2D(x1, y1, x2, y2, color, width = 2.6, headLen = 9) {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const len = Math.hypot(dx, dy);
+        if (len < 3) return;
+        const ux = dx / len;
+        const uy = dy / len;
+
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2 - ux * (headLen * 0.45), y2 - uy * (headLen * 0.45));
+        ctx.stroke();
+
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - ux * headLen - uy * (headLen * 0.44), y2 - uy * headLen + ux * (headLen * 0.44));
+        ctx.lineTo(x2 - ux * headLen + uy * (headLen * 0.44), y2 - uy * headLen - ux * (headLen * 0.44));
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function resolveAndDrawLabels(labels) {
+        const padX = 5.5;
+        const boxes = labels.map((lb) => {
+          const sz = lb.size || 10;
+          ctx.font = `800 ${sz}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+          const tw = ctx.measureText(lb.text).width;
+          const bw = Math.max(18, tw + padX * 2);
+          const bh = lb.vec ? sz + 11 : sz + 7;
+          return { ...lb, sz, bw, bh, x: lb.x, y: lb.y };
+        });
+
+        for (let iter = 0; iter < 6; iter++) {
+          for (let i = 0; i < boxes.length; i++) {
+            for (let j = i + 1; j < boxes.length; j++) {
+              const a = boxes[i];
+              const b = boxes[j];
+              const dx = b.x - a.x;
+              const dy = b.y - a.y;
+              const ox = (a.bw + b.bw) * 0.5 + 2 - Math.abs(dx);
+              const oy = (a.bh + b.bh) * 0.5 + 2 - Math.abs(dy);
+              if (ox > 0 && oy > 0) {
+                if (ox < oy) {
+                  const push = (dx >= 0 ? 1 : -1) * ox * 0.52;
+                  a.x -= push;
+                  b.x += push;
+                } else {
+                  const push = (dy >= 0 ? 1 : -1) * oy * 0.52;
+                  a.y -= push;
+                  b.y += push;
+                }
+              }
+            }
+          }
+        }
+
+        ctx.save();
+        for (const b of boxes) {
+          const rx = b.x - b.bw * 0.5;
+          const ry = b.y - b.bh * 0.5;
+
+          ctx.fillStyle = b.highlight ? "rgba(252, 228, 238, 0.96)" : "rgba(255, 255, 255, 0.92)";
+          ctx.strokeStyle = b.highlight ? "rgba(194, 53, 107, 0.55)" : "rgba(210, 198, 182, 0.72)";
+          ctx.lineWidth = b.highlight ? 1.2 : 0.9;
+          ctx.beginPath();
+          ctx.roundRect(rx, ry, b.bw, b.bh, 6);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = b.color || "#241E1A";
+          ctx.font = `800 ${b.sz}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          const textY = b.vec ? b.y + 2.2 : b.y + 0.5;
+          ctx.fillText(b.text, b.x, textY);
+
+          if (b.vec) {
+            const ay = ry + 3.6;
+            const half = Math.min(b.bw * 0.32, 6);
+            ctx.strokeStyle = b.color || "#241E1A";
+            ctx.lineWidth = 1.25;
+            ctx.beginPath();
+            ctx.moveTo(b.x - half, ay);
+            ctx.lineTo(b.x + half, ay);
+            ctx.moveTo(b.x + half - 2.6, ay - 2);
+            ctx.lineTo(b.x + half, ay);
+            ctx.lineTo(b.x + half - 2.6, ay + 2);
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+      }
+
+      const vSub3 = (a, b) => ({ x: a.x - b.x, y: a.y - b.y, z: a.z - b.z });
+      const vAdd3 = (a, b) => ({ x: a.x + b.x, y: a.y + b.y, z: a.z + b.z });
+      const vScale3 = (a, s) => ({ x: a.x * s, y: a.y * s, z: a.z * s });
+      const vDot3 = (a, b) => a.x * b.x + a.y * b.y + a.z * b.z;
+      const vCross3 = (a, b) => ({
+        x: a.y * b.z - a.z * b.y,
+        y: a.z * b.x - a.x * b.z,
+        z: a.x * b.y - a.y * b.x,
+      });
+      const vLen3 = (a) => Math.hypot(a.x, a.y, a.z);
+      const vNorm3 = (a) => {
+        const l = vLen3(a) || 1;
+        return { x: a.x / l, y: a.y / l, z: a.z / l };
+      };
+
+      // Vẽ sợi xích vàng có mắt xích đan xen từ S xuống điểm neo
+      function drawChain3D(pStart, pEnd, highlight = false) {
+        const dx = pEnd.x - pStart.x;
+        const dy = pEnd.y - pStart.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 4) return;
+        const ang = Math.atan2(dy, dx);
+        const linkStep = 6.2;
+        const count = Math.max(4, Math.floor(dist / linkStep));
+
+        ctx.save();
+        // Lõi dây mảnh liên kết giữa các mắt xích
+        ctx.strokeStyle = highlight ? "rgba(194, 53, 107, 0.55)" : "rgba(154, 118, 42, 0.45)";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(pStart.x, pStart.y);
+        ctx.lineTo(pEnd.x, pEnd.y);
+        ctx.stroke();
+
+        // Từng mắt xích vàng bầu dục xoay theo góc dây
+        for (let i = 1; i < count; i++) {
+          const t = i / count;
+          const lx = pStart.x + dx * t;
+          const ly = pStart.y + dy * t;
+          ctx.save();
+          ctx.translate(lx, ly);
+          ctx.rotate(ang);
+          const wide = i % 2 === 0;
+          ctx.strokeStyle = highlight ? "#C2356B" : (wide ? "#C69A32" : "#9E761F");
+          ctx.lineWidth = wide ? 1.55 : 1.3;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 3.3, wide ? 1.85 : 1.05, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+        ctx.restore();
+      }
+
+      // Vẽ chao đĩa đèn chùm 3D cong mượt có ánh sáng ấm bên trong
+      function drawChandelierBowl(proj, R, bowlDepth, shade, glowOn) {
+        const SEGS = 36;
+        const RINGS = 4;
+
+        // 1. Vầng hào quang ấm khi bật đèn
+        if (glowOn) {
+          const pCenter = proj({ x: 0, y: 0, z: -bowlDepth * 0.15 });
+          const pEdge = proj({ x: R, y: 0, z: 0 });
+          const rPx = Math.max(24, Math.hypot(pEdge.x - pCenter.x, pEdge.y - pCenter.y));
+          ctx.save();
+          const gr = ctx.createRadialGradient(pCenter.x, pCenter.y, rPx * 0.12, pCenter.x, pCenter.y, rPx * 1.48);
+          gr.addColorStop(0, shade.glow);
+          gr.addColorStop(0.6, "rgba(255, 224, 150, 0.14)");
+          gr.addColorStop(1, "rgba(255, 224, 150, 0)");
+          ctx.fillStyle = gr;
+          ctx.beginPath();
+          ctx.arc(pCenter.x, pCenter.y, rPx * 1.48, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // 2. Các dải mảnh của chao đĩa hình chỏm cầu vẽ theo chiều sâu (Painter's algorithm)
+        const quads = [];
+        for (let rIdx = 0; rIdx < RINGS; rIdx++) {
+          const v0 = rIdx / RINGS;
+          const v1 = (rIdx + 1) / RINGS;
+          const rad0 = R * Math.cos(v0 * Math.PI * 0.5);
+          const z0 = -bowlDepth * Math.sin(v0 * Math.PI * 0.5);
+          const rad1 = R * Math.cos(v1 * Math.PI * 0.5);
+          const z1 = -bowlDepth * Math.sin(v1 * Math.PI * 0.5);
+
+          for (let s = 0; s < SEGS; s++) {
+            const a0 = (s / SEGS) * Math.PI * 2;
+            const a1 = ((s + 1) / SEGS) * Math.PI * 2;
+            const pts3 = [
+              { x: rad0 * Math.cos(a0), y: rad0 * Math.sin(a0), z: z0 },
+              { x: rad0 * Math.cos(a1), y: rad0 * Math.sin(a1), z: z0 },
+              { x: rad1 * Math.cos(a1), y: rad1 * Math.sin(a1), z: z1 },
+              { x: rad1 * Math.cos(a0), y: rad1 * Math.sin(a0), z: z1 },
+            ];
+            const pts2 = pts3.map(proj);
+            const depth = pts2.reduce((sum, pt) => sum + pt.depth, 0) / 4;
+            const shadeCol = rIdx === 0 ? shade.outerLight : (rIdx === 1 ? shade.outerMid : shade.outerDark);
+
+            quads.push({
+              depth,
+              draw: () => {
+                ctx.beginPath();
+                pts2.forEach((pt, idx) => (idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y)));
+                ctx.closePath();
+                ctx.fillStyle = shadeCol;
+                ctx.fill();
+                ctx.strokeStyle = "rgba(120, 42, 8, 0.14)";
+                ctx.lineWidth = 0.5;
+                ctx.stroke();
+              },
+            });
+          }
+        }
+
+        // Lòng đĩa phía trên phát sáng ấm (nhìn thấy khi nghiêng camera từ trên xuống)
+        const rimPts = [];
+        for (let s = 0; s < SEGS; s++) {
+          const a = (s / SEGS) * Math.PI * 2;
+          rimPts.push(proj({ x: R * Math.cos(a), y: R * Math.sin(a), z: 0 }));
+        }
+        const innerDepth = proj({ x: 0, y: 0, z: 0.02 }).depth;
+
+        quads.sort((a, b) => a.depth - b.depth);
+        for (const q of quads) q.draw();
+
+        // Lòng chao sáng trắng-vàng bên trong vành đĩa
+        ctx.save();
+        ctx.beginPath();
+        rimPts.forEach((pt, idx) => (idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y)));
+        ctx.closePath();
+        ctx.fillStyle = glowOn ? shade.innerGlow : "#F8F4EC";
+        ctx.globalAlpha = glowOn ? 0.92 : 0.78;
+        ctx.fill();
+        ctx.globalAlpha = 1;
+
+        // Vành kim loại viền ngoài của đĩa đèn
+        ctx.strokeStyle = shade.rim;
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
+
+        // Bóng đèn tròn nhỏ phát sáng ở tâm đĩa nếu bật đèn
+        if (glowOn) {
+          const bulbP = proj({ x: 0, y: 0, z: 0.04 });
+          ctx.fillStyle = "#FFF9DB";
+          ctx.beginPath();
+          ctx.arc(bulbP.x, bulbP.y, 7.5 * bulbP.persp, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Núm đồng trang trí dưới đáy chao đèn
+        const finP = proj({ x: 0, y: 0, z: -bowlDepth - 0.05 });
+        ctx.fillStyle = "#C69A32";
+        ctx.strokeStyle = "#7D5B12";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(finP.x, finP.y, 4.2 * finP.persp, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+
+        return innerDepth;
+      }
+
+      function renderScene() {
+        const { w, h } = resizeCanvas();
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, 0, w, h);
+        ctx.clip();
+        ctx.clearRect(0, 0, w, h);
+
+        const shade = SHADES[savedProblem.shade] || SHADES.amber;
+        const R = 1.65; // Bán kính đĩa đèn chùm (A, B, C, D nằm trên đường tròn bán kính R)
+        const halfRad = ((state.gammaDeg / 2) * Math.PI) / 180;
+        const hChain = R / Math.tan(halfRad); // SO = R / tan(∠ASC/2)
+        const bowlDepth = 0.42;
+
+        // Đung đưa cứng nguyên khối (±1.4° quanh móc trần S) — KHÔNG thay đổi góc ∠ASC!
+        const swayAng = state.swayOn ? Math.sin(state.animTime * 1.4) * (1.4 * Math.PI / 180) : 0;
+        const cosSw = Math.cos(swayAng), sinSw = Math.sin(swayAng);
+        const zPivot = hChain;
+
+        const toWorld = (pt) => {
+          const rx = pt.x;
+          const rz = pt.z - zPivot;
+          return {
+            x: rx * cosSw - rz * sinSw,
+            y: pt.y,
+            z: rx * sinSw + rz * cosSw + zPivot,
+          };
+        };
+
+        // Tự động căn khung camera phối cảnh nhẹ chống méo
+        const camDist = 16.0;
+        const minZ = -bowlDepth - 0.72;
+        const maxZ = hChain + 0.55;
+        const centerZ = (minZ + maxZ) * 0.5;
+        const spanZ = maxZ - minZ;
+        const spanX = R * 2.55;
+
+        const baseScaleX = (w * 0.74) / spanX;
+        const baseScaleY = (h * 0.80) / spanZ;
+        const pxScale = Math.min(baseScaleX, baseScaleY) * state.zoom;
+
+        const cosY = Math.cos(state.yaw), sinY = Math.sin(state.yaw);
+        const cosP = Math.cos(state.pitch), sinP = Math.sin(state.pitch);
+        const scx = w * 0.5;
+        const scy = h * 0.52;
+
+        const projRaw = (pt) => {
+          const dx = pt.x, dy = pt.y, dz = pt.z - centerZ;
+          const rx = -dx * sinY + dy * cosY;
+          const ry = -dx * cosY - dy * sinY;
+          const camY = ry * cosP - dz * sinP;
+          const camZ = ry * sinP + dz * cosP;
+          const persp = camDist / Math.max(4, camDist - camY);
+          return { x: scx + rx * pxScale * persp, y: scy - camZ * pxScale * persp, depth: camY, persp };
+        };
+
+        const proj = (pt) => projRaw(toWorld(pt));
+
+        // 1. Lưới sàn mờ bên dưới tạo cảm giác không gian 3D
+        ctx.save();
+        ctx.strokeStyle = "rgba(176, 152, 128, 0.22)";
+        ctx.lineWidth = 1;
+        const floorZ = -bowlDepth - 0.65;
+        for (let gx = -2.2; gx <= 2.21; gx += 0.55) {
+          const p1 = projRaw({ x: gx, y: -2.2, z: floorZ }), p2 = projRaw({ x: gx, y: 2.2, z: floorZ });
+          ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+        }
+        for (let gy = -2.2; gy <= 2.21; gy += 0.55) {
+          const p1 = projRaw({ x: -2.2, y: gy, z: floorZ }), p2 = projRaw({ x: 2.2, y: gy, z: floorZ });
+          ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+        }
+        ctx.restore();
+
+        // 2. Đỉnh S và 4 điểm neo A, B, C, D tạo thành hình vuông nội tiếp vành đĩa
+        const S = { x: 0, y: 0, z: hChain };
+        const A = { x: -R, y: 0, z: 0 };
+        const B = { x: 0, y: R, z: 0 };
+        const C = { x: R, y: 0, z: 0 };
+        const D = { x: 0, y: -R, z: 0 };
+        const O = { x: 0, y: 0, z: 0 };
+
+        const pS = proj(S), pA = proj(A), pB = proj(B), pC = proj(C), pD = proj(D), pO = proj(O);
+        const pulse = 0.7 + 0.3 * Math.sin(state.animTime * 4.2);
+
+        // 3. Chao đĩa đèn chùm 3D
+        drawChandelierBowl(proj, R, bowlDepth, shade, state.lampGlow);
+
+        // Hình vuông ABCD nét đứt mờ trên mặt đĩa đèn
+        ctx.save();
+        ctx.setLineDash([4, 3]);
+        ctx.strokeStyle = "rgba(62, 75, 94, 0.42)";
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(pA.x, pA.y); ctx.lineTo(pB.x, pB.y);
+        ctx.lineTo(pC.x, pC.y); ctx.lineTo(pD.x, pD.y);
+        ctx.closePath();
+        ctx.stroke();
+
+        // Hai đường chéo AC, BD trên mặt đĩa
+        ctx.strokeStyle = "rgba(180, 52, 100, 0.34)";
+        ctx.beginPath();
+        ctx.moveTo(pA.x, pA.y); ctx.lineTo(pC.x, pC.y);
+        ctx.moveTo(pB.x, pB.y); ctx.lineTo(pD.x, pD.y);
+        ctx.stroke();
+        ctx.restore();
+
+        // 4. Bốn đoạn xích vàng SA, SB, SC, SD (sắp xếp theo chiều sâu)
+        const chains = [
+          { pt: pA, d: pA.depth },
+          { pt: pB, d: pB.depth },
+          { pt: pC, d: pC.depth },
+          { pt: pD, d: pD.depth },
+        ].sort((u, v) => u.d - v.d);
+        for (const ch of chains) {
+          drawChain3D(pS, ch.pt, state.step === 1);
+          // Khuyên đồng nhỏ gắn vào vành đĩa
+          ctx.fillStyle = "#8C4A27";
+          ctx.beginPath();
+          ctx.arc(ch.pt.x, ch.pt.y, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 5. Đế ốp gỗ gắn trần & móc treo tại đỉnh S
+        ctx.save();
+        // Trục treo mảnh từ trần xuống đế
+        ctx.strokeStyle = "#7D6252";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(pS.x, Math.max(0, pS.y - 36));
+        ctx.lineTo(pS.x, pS.y - 11);
+        ctx.stroke();
+
+        // Đế gỗ hình vòm nâu ấm giống hình minh họa đề bài
+        const gWood = ctx.createLinearGradient(pS.x - 18, pS.y - 16, pS.x + 18, pS.y - 3);
+        gWood.addColorStop(0, "#A46B54");
+        gWood.addColorStop(1, "#6E3F2E");
+        ctx.fillStyle = gWood;
+        ctx.strokeStyle = "#4F2B1E";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.roundRect(pS.x - 18, pS.y - 16, 36, 12, [4, 4, 9, 9]);
+        ctx.fill();
+        ctx.stroke();
+
+        // Khuyên móc vàng tại S
+        ctx.fillStyle = "#F0B429";
+        ctx.strokeStyle = "#7A5200";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(pS.x, pS.y, 4.4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+
+        // 6. Hình chóp lực S.A1B1C1D1 + Cung góc 3D SLERP (∠ASC và ∠A1SO1)
+        const labels = [];
+        const kForce = 0.56;
+        const lerp3 = (p, q, k) => ({ x: p.x + (q.x - p.x) * k, y: p.y + (q.y - p.y) * k, z: p.z + (q.z - p.z) * k });
+        const A1 = lerp3(S, A, kForce);
+        const B1 = lerp3(S, B, kForce);
+        const C1 = lerp3(S, C, kForce);
+        const D1 = lerp3(S, D, kForce);
+        const O1 = { x: 0, y: 0, z: A1.z };
+
+        const pA1 = proj(A1), pB1 = proj(B1), pC1 = proj(C1), pD1 = proj(D1), pO1 = proj(O1);
+
+        if (state.showPyramid) {
+          // Mặt phẳng hình vuông A1B1C1D1 hồng trong suốt
+          ctx.save();
+          ctx.fillStyle = "rgba(224, 70, 100, 0.11)";
+          ctx.strokeStyle = "rgba(180, 52, 100, 0.62)";
+          ctx.lineWidth = 1.25;
+          ctx.beginPath();
+          ctx.moveTo(pA1.x, pA1.y); ctx.lineTo(pB1.x, pB1.y);
+          ctx.lineTo(pC1.x, pC1.y); ctx.lineTo(pD1.x, pD1.y);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.setLineDash([4, 3]);
+          ctx.beginPath();
+          ctx.moveTo(pA1.x, pA1.y); ctx.lineTo(pC1.x, pC1.y);
+          ctx.moveTo(pB1.x, pB1.y); ctx.lineTo(pD1.x, pD1.y);
+          ctx.stroke();
+          ctx.restore();
+
+          // Tô sáng tam giác vuông SO1A1 khi ở Bước 4
+          if (state.step === 4) {
+            ctx.save();
+            ctx.fillStyle = `rgba(22, 128, 74, ${0.15 + pulse * 0.10})`;
+            ctx.beginPath();
+            ctx.moveTo(pS.x, pS.y);
+            ctx.lineTo(pO1.x, pO1.y);
+            ctx.lineTo(pA1.x, pA1.y);
+            ctx.closePath();
+            ctx.fill();
+            ctx.strokeStyle = "#16804A";
+            ctx.lineWidth = 2.0;
+            ctx.beginPath();
+            ctx.moveTo(pO1.x, pO1.y);
+            ctx.lineTo(pA1.x, pA1.y);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // 4 vectơ lực căng F1..F4
+          const fW = state.step === 2 ? 2.6 + pulse * 1.1 : 2.7;
+          const fCol = state.step === 2 ? "#146094" : "#1D6FA5";
+          drawArrow2D(pS.x, pS.y, pA1.x, pA1.y, fCol, fW, 9);
+          drawArrow2D(pS.x, pS.y, pB1.x, pB1.y, fCol, fW, 9);
+          drawArrow2D(pS.x, pS.y, pC1.x, pC1.y, fCol, fW, 9);
+          drawArrow2D(pS.x, pS.y, pD1.x, pD1.y, fCol, fW, 9);
+
+          // Trục đứng SO (nét đứt từ O1 xuống O) & vectơ SO1 xanh lá
+          ctx.save();
+          ctx.setLineDash([4, 3]);
+          ctx.strokeStyle = "rgba(22, 128, 74, 0.45)";
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(pO1.x, pO1.y);
+          ctx.lineTo(pO.x, pO.y);
+          ctx.stroke();
+          ctx.restore();
+
+          const soW = (state.step === 2 || state.step === 3 || state.step === 4) ? 3.2 + pulse * 0.9 : 3.0;
+          drawArrow2D(pS.x, pS.y, pO1.x, pO1.y, "#16804A", soW, 9.5);
+
+          // Ký hiệu góc vuông 3D chuẩn tại O1 trong mặt phẳng (SO1A1)
+          const vecO1S = vSub3(S, O1);
+          const vecO1A1 = vSub3(A1, O1);
+          const eUp = vNorm3(vecO1S);
+          const eHoriz = vNorm3(vecO1A1);
+          const sq = Math.min(vLen3(vecO1S), vLen3(vecO1A1)) * 0.16;
+          const sq1 = proj(vAdd3(O1, vScale3(eHoriz, sq)));
+          const sq2 = proj(vAdd3(vAdd3(O1, vScale3(eHoriz, sq)), vScale3(eUp, sq)));
+          const sq3 = proj(vAdd3(O1, vScale3(eUp, sq)));
+          ctx.save();
+          ctx.strokeStyle = "#16804A";
+          ctx.lineWidth = 1.5;
+          ctx.lineJoin = "round";
+          ctx.beginPath();
+          ctx.moveTo(sq1.x, sq1.y);
+          ctx.lineTo(sq2.x, sq2.y);
+          ctx.lineTo(sq3.x, sq3.y);
+          ctx.stroke();
+          ctx.restore();
+
+          // Chấm tâm O1
+          ctx.fillStyle = "#E0A41A";
+          ctx.beginPath();
+          ctx.arc(pO1.x, pO1.y, 4.0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = "#FFFFFF";
+          ctx.lineWidth = 1.3;
+          ctx.stroke();
+
+          // CUNG GÓC 3D SLERP TẠI ĐỈNH S (∠ASC toàn phần, hoặc nửa góc ∠A1SO1 khi ở Bước 4)
+          const vecSA = vSub3(A1, S);
+          const vecSC = vSub3(C1, S);
+          const vecSO = vSub3(O1, S);
+          const uA = vNorm3(vecSA);
+          const uEnd = state.step === 4 ? vNorm3(vecSO) : vNorm3(vecSC);
+          const theta = Math.acos(Math.max(-1, Math.min(1, vDot3(uA, uEnd))));
+          const sinT = Math.sin(theta) || 1e-6;
+          const r3D = Math.min(vLen3(vecSA), vLen3(vecSO)) * (state.step === 4 ? 0.42 : 0.34);
+
+          const arcPts2D = [];
+          const N_ARC = 28;
+          for (let k = 0; k <= N_ARC; k++) {
+            const s = k / N_ARC;
+            const w1 = Math.sin((1 - s) * theta) / sinT;
+            const w2 = Math.sin(s * theta) / sinT;
+            const dir = vAdd3(vScale3(uA, w1), vScale3(uEnd, w2));
+            arcPts2D.push(proj(vAdd3(S, vScale3(dir, r3D))));
+          }
+
+          ctx.save();
+          ctx.fillStyle = state.step === 4 ? "rgba(22, 128, 74, 0.18)" : "rgba(194, 59, 107, 0.16)";
+          ctx.beginPath();
+          ctx.moveTo(pS.x, pS.y);
+          for (const ap of arcPts2D) ctx.lineTo(ap.x, ap.y);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.strokeStyle = state.step === 4 ? "#16804A" : "#C23B6B";
+          ctx.lineWidth = 2.3;
+          ctx.lineCap = "round";
+          ctx.lineJoin = "round";
+          ctx.beginPath();
+          arcPts2D.forEach((ap, idx) => (idx === 0 ? ctx.moveTo(ap.x, ap.y) : ctx.lineTo(ap.x, ap.y)));
+          ctx.stroke();
+          ctx.restore();
+
+          if (state.showLabels) {
+            const bisec = vNorm3(vAdd3(uA, uEnd));
+            const pAngLbl = proj(vAdd3(S, vScale3(bisec, r3D * 1.48)));
+            const angText = state.step === 4
+              ? `${fmtTrimVN(state.gammaDeg / 2, 1)}°`
+              : `${Math.round(state.gammaDeg)}°`;
+            labels.push({
+              text: angText,
+              x: pAngLbl.x,
+              y: pAngLbl.y,
+              color: state.step === 4 ? "#16804A" : "#C23B6B",
+              size: 9.8,
+              highlight: state.step === 1 || state.step === 4,
+            });
+          }
+        }
+
+        // 7. Mũi tên trọng lực P đỏ thẳng đứng xuống từ đáy đèn chùm
+        const pBot = proj({ x: 0, y: 0, z: -bowlDepth - 0.06 });
+        const pEndP = { x: pBot.x, y: Math.min(h - 14, pBot.y + 42) };
+        const pW = state.step === 1 || state.step === 3 ? 3.2 + pulse * 1.1 : 3.0;
+        drawArrow2D(pBot.x, pBot.y, pEndP.x, pEndP.y, "#D64550", pW, 9.5);
+
+        if (state.showLabels) {
+          labels.push({ text: "S", x: pS.x + 22, y: pS.y - 4, color: "#241E1A", size: 10.6 });
+          labels.push({ text: "A", x: pA.x - 14, y: pA.y + 3, color: "#241E1A", size: 10.2 });
+          labels.push({ text: "B", x: pB.x + 14, y: pB.y - 4, color: "#241E1A", size: 10.2 });
+          labels.push({ text: "C", x: pC.x + 14, y: pC.y + 3, color: "#241E1A", size: 10.2 });
+          labels.push({ text: "D", x: pD.x - 14, y: pD.y + 8, color: "#241E1A", size: 10.2 });
+          labels.push({ text: "P", x: pEndP.x + 17, y: pEndP.y - 5, color: "#B4233C", size: 10.6, vec: true, highlight: state.step === 1 || state.step === 3 });
+
+          if (state.showPyramid) {
+            labels.push({ text: "O₁", x: pO1.x + 16, y: pO1.y + 8, color: "#9B2855", size: 9.6 });
+            labels.push({ text: "F₁", x: (pS.x + pA1.x) * 0.5 - 16, y: (pS.y + pA1.y) * 0.5, color: "#155785", size: 9.5, vec: true, highlight: state.step === 2 });
+            labels.push({ text: "F₂", x: (pS.x + pB1.x) * 0.5 + 16, y: (pS.y + pB1.y) * 0.5 - 4, color: "#155785", size: 9.5, vec: true, highlight: state.step === 2 });
+            labels.push({ text: "F₃", x: (pS.x + pC1.x) * 0.5 + 18, y: (pS.y + pC1.y) * 0.5, color: "#155785", size: 9.5, vec: true, highlight: state.step === 2 });
+            labels.push({ text: "F₄", x: (pS.x + pD1.x) * 0.5 - 16, y: (pS.y + pD1.y) * 0.5 + 4, color: "#155785", size: 9.5, vec: true, highlight: state.step === 2 });
+            labels.push({ text: "A₁", x: pA1.x - 15, y: pA1.y + 9, color: "#9B2855", size: 9.2 });
+            labels.push({ text: "B₁", x: pB1.x + 15, y: pB1.y - 7, color: "#9B2855", size: 9.2 });
+            labels.push({ text: "C₁", x: pC1.x + 15, y: pC1.y + 9, color: "#9B2855", size: 9.2 });
+            labels.push({ text: "D₁", x: pD1.x - 15, y: pD1.y + 9, color: "#9B2855", size: 9.2 });
+          }
+          resolveAndDrawLabels(labels);
+        }
+
+        ctx.restore();
+      }
+
+      /* =====================================================================
+         7. VÒNG LẶP 60FPS & CỤM ĐIỀU KHIỂN TỐC ĐỘ
+         ===================================================================== */
+      function setSimSpeed(val) {
+        const c = Math.max(0.2, Math.min(4.0, Math.round(val * 10) / 10));
+        state.simSpeed = c;
+        dom.simSpeedSlider.value = String(c);
+        dom.simSpeedReadout.textContent = `${fmtFixedVN(c, 1)}×`;
+        dom.simFineVal.textContent = `${fmtFixedVN(c, 1)}×`;
+        paintRangeFill(dom.simSpeedSlider);
+        document.querySelectorAll("#simSpeedPresets button").forEach((b) => {
+          b.classList.toggle("amber-solid", Math.abs(parseFloat(b.dataset.speed) - c) < 0.01);
+        });
+      }
+
+      function setTextSpeed(val, isInstant = false) {
+        state.textInstant = isInstant;
+        if (isInstant) {
+          dom.textSpeedBadge.textContent = "Tức thì";
+          state.revealedCount = state.tokens.length;
+          applyTokenVisibility();
+        } else {
+          const c = Math.max(0.1, Math.min(3.0, Math.round(val * 20) / 20));
+          state.textSpeed = c;
+          dom.tsSlider.value = String(c);
+          paintRangeFill(dom.tsSlider);
+          const cps = Math.max(1, Math.round(BASE_CHARS_PER_SEC * c));
+          const cStr = fmtFixedVN(c, 2).replace(/,00$/, ",0").replace(/(,\d)0$/, "$1");
+          dom.textSpeedBadge.textContent = `${cStr}× · ~${cps} kt/s`;
+        }
+        document.querySelectorAll("#textSpeedPresets button").forEach((b) => {
+          const d = b.dataset.ts;
+          const act = isInstant ? d === "instant" : (d !== "instant" && Math.abs(parseFloat(d) - state.textSpeed) < 0.01);
+          b.classList.toggle("amber-solid", act);
+        });
+      }
+
+      function syncStepBtns() {
+        document.querySelectorAll("#stepBtns button").forEach((b) => {
+          b.classList.toggle("amber-solid", Number(b.dataset.step) === state.step);
+        });
+      }
+
+      function tick(now) {
+        const dt = Math.min(0.05, (now - state.lastFrame) / 1000);
+        state.lastFrame = now;
+        state.animTime += dt * (state.playing ? state.simSpeed : 0.7);
+
+        if (!state.dragging) {
+          state.yaw += (state.targetYaw - state.yaw) * Math.min(1, dt * 8);
+          state.pitch += (state.targetPitch - state.pitch) * Math.min(1, dt * 8);
+        }
+
+        if (state.playing && state.autoRotate && !state.dragging) {
+          state.targetYaw += dt * 0.30 * state.simSpeed;
+        }
+
+        // Gõ chữ tuần tự theo token có nhịp nghỉ tự nhiên ở dấu câu
+        const textDone = state.step === 0 || !state.typewriterOn || state.textInstant || state.revealedCount >= state.tokens.length;
+        if (!textDone) {
+          if (state.typePauseTimer > 0) {
+            state.typePauseTimer = Math.max(0, state.typePauseTimer - dt);
+          } else {
+            state.tokenAcc += dt * (BASE_CHARS_PER_SEC * state.textSpeed);
+            while (state.tokenAcc >= 1 && state.revealedCount < state.tokens.length) {
+              state.tokenAcc -= 1;
+              const tok = state.tokens[state.revealedCount];
+              state.revealedCount += 1;
+              const ch = tok.classList.contains("tw-ch") ? tok.textContent : "";
+              const nextTok = state.tokens[state.revealedCount];
+              const lineBreak = nextTok && tok.closest(".sol-line") !== nextTok.closest(".sol-line");
+              if (lineBreak || ch === "." || ch === ":") {
+                state.typePauseTimer = 0.22 / Math.max(0.25, state.textSpeed);
+                break;
+              } else if (ch === "," || ch === ";") {
+                state.typePauseTimer = 0.12 / Math.max(0.25, state.textSpeed);
+                break;
+              }
+            }
+            applyTokenVisibility();
+          }
+        }
+
+        // Kịch bản tự động: Đề bài (2.5s) -> B1 -> B2 -> B3 -> B4 (góc ASC khoá cứng)
+        if (state.scriptActive && state.playing) {
+          if (state.step === 0) {
+            state.scriptWaitTimer += dt;
+            if (state.scriptWaitTimer >= 2.5 / state.simSpeed) {
+              state.scriptWaitTimer = 0;
+              state.step = 1;
+              syncStepBtns();
+              renderStepCard(true);
+            }
+          } else if (textDone) {
+            state.scriptWaitTimer += dt;
+            if (state.scriptWaitTimer >= 2.2 / state.simSpeed) {
+              state.scriptWaitTimer = 0;
+              if (state.step < 4) {
+                state.step += 1;
+                syncStepBtns();
+                renderStepCard(true);
+              } else {
+                state.scriptActive = false;
+              }
+            }
+          }
+        }
+
+        // Chỉ quét góc khi người dùng CHỦ ĐỘNG bật checkbox "Quét thử góc ∠ASC"
+        if (state.playing && state.sweepGamma) {
+          const next = state.gammaDeg + state.sweepDir * dt * 16 * state.simSpeed;
+          if (next >= 125) { state.gammaDeg = 125; state.sweepDir = -1; }
+          else if (next <= 35) { state.gammaDeg = 35; state.sweepDir = 1; }
+          else { state.gammaDeg = next; }
+          const rounded = Math.round(state.gammaDeg);
+          if (String(rounded) !== dom.gammaSlider.value) {
+            const old = state.gammaDeg;
+            state.gammaDeg = rounded;
+            syncAllUI(false);
+            state.gammaDeg = old;
+          }
+        }
+
+        renderScene();
+        requestAnimationFrame(tick);
+      }
+
+      /* =====================================================================
+         8. SỰ KIỆN, TỰ PHÓNG TO HD KHI ẨN ĐIỀU KHIỂN & PHÍM TẮT IME-SAFE
+         ===================================================================== */
+      let fadeTimer = null;
+      function wakeRestoreBtn() {
+        if (!document.body.classList.contains("controls-hidden")) return;
+        dom.restoreHudBtn.classList.remove("faded");
+        clearTimeout(fadeTimer);
+        fadeTimer = setTimeout(() => {
+          dom.restoreHudBtn.classList.add("faded");
+        }, 1500);
+      }
+      window.addEventListener("mousemove", wakeRestoreBtn);
+      window.addEventListener("touchstart", wakeRestoreBtn);
+
+      function updateStageScale() {
+        if (document.body.classList.contains("controls-hidden")) {
+          const bw = state.wideMode ? 1024 : 414;
+          const bh = state.wideMode ? 576 : 736;
+          const scale = Math.min(window.innerWidth / bw, window.innerHeight / bh);
+          state.stageScale = Math.max(0.5, scale);
+          dom.stage.style.zoom = String(state.stageScale);
+        } else {
+          state.stageScale = 1;
+          dom.stage.style.zoom = "";
+        }
+        applyTokenVisibility();
+        if (state.step === 4) requestAnimationFrame(renderAngleGraph);
+      }
+      window.addEventListener("resize", updateStageScale);
+
+      const setHidden = (h) => {
+        document.body.classList.toggle("controls-hidden", h);
+        updateStageScale();
+        if (h) wakeRestoreBtn();
+      };
+      dom.hideHudBtn.addEventListener("click", () => setHidden(true));
+      dom.restoreHudBtn.addEventListener("click", () => setHidden(false));
+
+      const resetToOriginGamma = () => {
+        state.gammaDeg = savedProblem.gamma0Deg;
+        state.sweepGamma = false;
+        dom.chkSweepGamma.checked = false;
+        syncAllUI(false);
+      };
+
+      dom.exploreResetBtn.addEventListener("click", resetToOriginGamma);
+      dom.snapOriginBtn.addEventListener("click", resetToOriginGamma);
+
+      dom.gammaSlider.addEventListener("input", () => {
+        state.gammaDeg = parseInt(dom.gammaSlider.value, 10);
+        syncAllUI(false);
+      });
+      document.querySelectorAll(".tick-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.gammaDeg = parseInt(btn.dataset.gamma, 10);
+          syncAllUI(false);
+        });
+      });
+
+      dom.playBtn.addEventListener("click", () => {
+        state.playing = !state.playing;
+        dom.playBtn.textContent = state.playing ? "❚❚ Dừng" : "▶ Phát";
+      });
+
+      dom.resetBtn.addEventListener("click", () => {
+        state.gammaDeg = savedProblem.gamma0Deg;
+        state.sweepGamma = false;
+        dom.chkSweepGamma.checked = false;
+        state.playing = false;
+        state.scriptActive = false;
+        state.step = 0;
+        state.targetYaw = -0.46; state.targetPitch = 0.22; state.zoom = 1.0;
+        dom.playBtn.textContent = "▶ Phát";
+        syncStepBtns();
+        syncAllUI(true);
+      });
+
+      dom.scriptBtn.addEventListener("click", () => {
+        state.scriptActive = true;
+        state.scriptWaitTimer = 0;
+        state.playing = true;
+        dom.playBtn.textContent = "❚❚ Dừng";
+        if (state.step !== 0) {
+          state.step = 1;
+          syncStepBtns();
+          renderStepCard(true);
+        } else {
+          syncStepBtns();
+        }
+      });
+
+      document.querySelectorAll("#simSpeedPresets button").forEach((btn) => {
+        btn.addEventListener("click", () => setSimSpeed(parseFloat(btn.dataset.speed)));
+      });
+      dom.simSpeedSlider.addEventListener("input", () => setSimSpeed(parseFloat(dom.simSpeedSlider.value)));
+      dom.simDecBtn.addEventListener("click", () => setSimSpeed(state.simSpeed - 0.1));
+      dom.simIncBtn.addEventListener("click", () => setSimSpeed(state.simSpeed + 0.1));
+
+      document.querySelectorAll("#textSpeedPresets button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const val = btn.dataset.ts;
+          if (val === "instant") setTextSpeed(state.textSpeed, true);
+          else setTextSpeed(parseFloat(val), false);
+        });
+      });
+      dom.tsSlider.addEventListener("input", () => setTextSpeed(parseFloat(dom.tsSlider.value), false));
+      dom.tsDecBtn.addEventListener("click", () => setTextSpeed(state.textSpeed - 0.05, false));
+      dom.tsIncBtn.addEventListener("click", () => setTextSpeed(state.textSpeed + 0.05, false));
+      dom.replayTextBtn.addEventListener("click", () => {
+        if (state.step === 0) {
+          state.step = 1;
+          syncStepBtns();
+          renderStepCard(true);
+        }
+        state.textInstant = false;
+        setTextSpeed(state.textSpeed, false);
+        restartTypewriter();
+      });
+
+      document.querySelectorAll("#stepBtns button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.step = Number(btn.dataset.step);
+          state.scriptActive = false;
+          syncStepBtns();
+          renderStepCard(true);
+        });
+      });
+
+      dom.camStdBtn.addEventListener("click", () => {
+        state.camMode = "std";
+        state.targetYaw = -0.46;
+        state.targetPitch = 0.22;
+        state.zoom = 1.0;
+        dom.camStdBtn.classList.add("amber-solid");
+        dom.camSideBtn.classList.remove("amber-solid");
+      });
+      dom.camSideBtn.addEventListener("click", () => {
+        state.camMode = "side";
+        state.targetYaw = 0;
+        state.targetPitch = 0.06;
+        state.zoom = 1.05;
+        dom.camSideBtn.classList.add("amber-solid");
+        dom.camStdBtn.classList.remove("amber-solid");
+      });
+
+      dom.chkAutoRot.addEventListener("change", () => { state.autoRotate = dom.chkAutoRot.checked; });
+      dom.chkPyramid.addEventListener("change", () => { state.showPyramid = dom.chkPyramid.checked; });
+      dom.chkLabels.addEventListener("change", () => { state.showLabels = dom.chkLabels.checked; });
+      dom.chkTypewriter.addEventListener("change", () => {
+        state.typewriterOn = dom.chkTypewriter.checked;
+        if (state.typewriterOn && state.step > 0) restartTypewriter();
+        else applyTokenVisibility();
+      });
+      dom.chkSway.addEventListener("change", () => { state.swayOn = dom.chkSway.checked; });
+      dom.chkLampGlow.addEventListener("change", () => { state.lampGlow = dom.chkLampGlow.checked; });
+      dom.chkSweepGamma.addEventListener("change", () => { state.sweepGamma = dom.chkSweepGamma.checked; });
+
+      dom.layoutBtn.addEventListener("click", () => {
+        state.wideMode = !state.wideMode;
+        dom.stage.classList.toggle("wide-mode", state.wideMode);
+        dom.layoutBtn.textContent = state.wideMode ? "Khung 9:16" : "Khung rộng";
+        updateStageScale();
+      });
+
+      // Kéo xoay 3D, cuộn zoom và nhấp đúp đặt lại
+      dom.canvasViewport.addEventListener("pointerdown", (e) => {
+        if (e.target.closest("button")) return;
+        state.dragging = true;
+        state.lastX = e.clientX;
+        state.lastY = e.clientY;
+        dom.canvasViewport.setPointerCapture(e.pointerId);
+      });
+      dom.canvasViewport.addEventListener("pointermove", (e) => {
+        if (!state.dragging) return;
+        const sc = state.stageScale || 1;
+        const dx = (e.clientX - state.lastX) / sc;
+        const dy = (e.clientY - state.lastY) / sc;
+        state.lastX = e.clientX;
+        state.lastY = e.clientY;
+        state.yaw += dx * 0.008;
+        state.targetYaw = state.yaw;
+        state.pitch = Math.max(-0.55, Math.min(1.15, state.pitch + dy * 0.007));
+        state.targetPitch = state.pitch;
+      });
+      dom.canvasViewport.addEventListener("pointerup", () => { state.dragging = false; });
+      dom.canvasViewport.addEventListener("pointercancel", () => { state.dragging = false; });
+      dom.canvasViewport.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        state.zoom = Math.max(0.6, Math.min(2.1, state.zoom - e.deltaY * 0.001));
+      }, { passive: false });
+      dom.canvasViewport.addEventListener("dblclick", () => {
+        state.targetYaw = -0.46;
+        state.targetPitch = 0.22;
+        state.zoom = 1.0;
+      });
+
+      // Kéo tương tác trên đồ thị T(γ) ở Bước 4
+      const scrubAngleGraph = (e) => {
+        const rect = dom.angleGraphCanvas.getBoundingClientRect();
+        const w = dom.angleGraphCanvas.clientWidth;
+        const pL = 36, pR = 12;
+        const x = (e.clientX - rect.left) / (state.stageScale || 1);
+        const ratio = Math.max(0, Math.min(1, (x - pL) / Math.max(1, w - pL - pR)));
+        const nextDeg = Math.round(30 + ratio * 100);
+        if (nextDeg !== state.gammaDeg) {
+          state.gammaDeg = nextDeg;
+          syncAllUI(false);
+        }
+      };
+      dom.angleGraphCanvas.addEventListener("pointerdown", (e) => {
+        state.graphDragging = true;
+        dom.angleGraphCanvas.setPointerCapture(e.pointerId);
+        scrubAngleGraph(e);
+      });
+      dom.angleGraphCanvas.addEventListener("pointermove", (e) => {
+        if (state.graphDragging) scrubAngleGraph(e);
+      });
+      dom.angleGraphCanvas.addEventListener("pointerup", () => { state.graphDragging = false; });
+      dom.angleGraphCanvas.addEventListener("pointercancel", () => { state.graphDragging = false; });
+
+      // Phím tắt toàn cục an toàn với Unikey/EVKey (e.code)
+      window.addEventListener("keydown", (e) => {
+        if (dom.editModal.classList.contains("open")) return;
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : "";
+        if (tag === "INPUT" || tag === "TEXTAREA") return;
+
+        if (e.code === "Space") {
+          e.preventDefault();
+          dom.playBtn.click();
+        } else if (e.code === "KeyH") {
+          setHidden(!document.body.classList.contains("controls-hidden"));
+        } else if (e.code === "Escape") {
+          setHidden(false);
+        } else if (e.code === "KeyR") {
+          dom.replayTextBtn.click();
+        } else if (e.code === "BracketLeft") {
+          setSimSpeed(state.simSpeed - 0.1);
+        } else if (e.code === "BracketRight") {
+          setSimSpeed(state.simSpeed + 0.1);
+        } else if (e.code === "Comma") {
+          setTextSpeed(state.textSpeed - 0.05, false);
+        } else if (e.code === "Period") {
+          setTextSpeed(state.textSpeed + 0.05, false);
+        } else if (e.code === "Digit0") {
+          state.step = 0;
+          state.scriptActive = false;
+          syncStepBtns();
+          renderStepCard(false);
+        } else if (["Digit1", "Digit2", "Digit3", "Digit4"].includes(e.code)) {
+          state.step = Number(e.code.slice(5));
+          state.scriptActive = false;
+          syncStepBtns();
+          renderStepCard(true);
+        }
+      });
+
+      // Hộp thoại Sửa đề
+      const updateModalPreview = () => {
+        const m = Math.max(0.5, parseFloat(dom.inMass.value) || 8);
+        const a = Math.max(30, Math.min(130, parseFloat(dom.inGamma.value) || 60));
+        const g = Math.max(1, parseFloat(dom.inG.value) || 9.8);
+        const c = computeMath(m, g, a);
+        dom.modalPreview.textContent = `P = ${fmtTrimVN(c.P, 2)} N · SO₁ = ${fmtTrimVN(c.SO, 2)} N · T ≈ ${fmtFixedVN(c.Tround1, 1)} N`;
+      };
+
+      dom.editBtn.addEventListener("click", () => {
+        dom.inMass.value = String(savedProblem.m);
+        dom.inGamma.value = String(savedProblem.gamma0Deg);
+        dom.inG.value = String(savedProblem.g);
+        pendingShade = savedProblem.shade;
+        document.querySelectorAll(".color-swatch").forEach((s) => {
+          s.classList.toggle("active", s.dataset.shade === pendingShade);
+        });
+        updateModalPreview();
+        dom.editModal.classList.add("open");
+      });
+
+      [dom.inMass, dom.inGamma, dom.inG].forEach((inp) => {
+        inp.addEventListener("input", updateModalPreview);
+      });
+
+      document.querySelectorAll(".preset-chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          dom.inMass.value = chip.dataset.m;
+          dom.inGamma.value = chip.dataset.a;
+          dom.inG.value = chip.dataset.g;
+          updateModalPreview();
+        });
+      });
+
+      document.querySelectorAll(".color-swatch").forEach((sw) => {
+        sw.addEventListener("click", () => {
+          pendingShade = sw.dataset.shade;
+          document.querySelectorAll(".color-swatch").forEach((s) => s.classList.remove("active"));
+          sw.classList.add("active");
+        });
+      });
+
+      dom.cancelModalBtn.addEventListener("click", () => dom.editModal.classList.remove("open"));
+      dom.applyModalBtn.addEventListener("click", () => {
+        savedProblem.m = Math.max(0.5, Math.min(200, parseFloat(dom.inMass.value) || 8));
+        savedProblem.gamma0Deg = Math.max(30, Math.min(130, Math.round(parseFloat(dom.inGamma.value) || 60)));
+        savedProblem.g = Math.max(1, Math.min(25, parseFloat(dom.inG.value) || 9.8));
+        savedProblem.shade = pendingShade;
+        state.gammaDeg = savedProblem.gamma0Deg;
+        syncAllUI(true);
+        dom.editModal.classList.remove("open");
+      });
+
+      let appInitialized = false;
+      async function initApp() {
+        if (appInitialized) return;
+        appInitialized = true;
+        try {
+          await ensureKaTeX();
+          setSimSpeed(1.0);
+          setTextSpeed(0.35, false);
+          syncStepBtns();
+          syncAllUI(false);
+
+          // Tự động vào chế độ Quay HD sạch khi mở trong nguồn Browser 1080×1920 của OBS hoặc ?obs=1
+          const params = new URLSearchParams(window.location.search);
+          const isObsVertical = window.innerWidth === 1080 && window.innerHeight === 1920;
+          const isObsWide = params.get("obs") === "169" || params.get("obs") === "wide";
+          if (isObsWide) {
+            state.wideMode = true;
+            dom.stage.classList.add("wide-mode");
+            dom.layoutBtn.textContent = "Khung 9:16";
+            setHidden(true);
+          } else if (isObsVertical || params.get("obs") === "1" || params.get("obs") === "916") {
+            setHidden(true);
+          }
+
+          state.lastFrame = performance.now();
+          requestAnimationFrame(tick);
+        } catch (err) {
+          console.error("Lỗi khởi chạy mô phỏng:", err);
+        }
+      }
+
+      if (document.readyState === "complete") {
+        initApp();
+      } else {
+        window.addEventListener("load", initApp);
+      }
+    })();
+  </script>
+</body>
+</html>
